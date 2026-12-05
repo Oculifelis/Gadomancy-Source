@@ -1,0 +1,15 @@
+{
+  "first": "thaumaturge:ordo",
+  "second": "thaumaturge:victus",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:regeneration",
+      "amplifier": 1,
+      "add": 6,
+      "cap": 600
+    }
+  ]
+}

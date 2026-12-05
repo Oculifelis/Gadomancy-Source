@@ -1,0 +1,216 @@
+# Player script for the hidden client test (HIDDENTEST_SCRIPT). Runs after the kit's built-in checks.
+cmd gamemode creative @p
+cmd tp @p 0 -60 0 0 0
+cmd fill -12 -60 -12 30 -50 12 air
+wait 10
+log placing each machine and jar with the held item
+cmd clear @p
+wait 2
+give gadomancyawakened:arcane_packager 1
+wait 3
+hold 0
+use -4 -61 3
+wait 6
+await arcane_packager placed by client | 60 | execute if block -4 -60 3 gadomancyawakened:arcane_packager
+cmd clear @p
+wait 2
+give gadomancyawakened:essentia_compressor 1
+wait 3
+hold 0
+use -2 -61 3
+wait 6
+await essentia_compressor placed by client | 60 | execute if block -2 -60 3 gadomancyawakened:essentia_compressor
+cmd clear @p
+wait 2
+give gadomancyawakened:block_protector 1
+wait 3
+hold 0
+use 0 -61 3
+wait 6
+await block_protector placed by client | 60 | execute if block 0 -60 3 gadomancyawakened:block_protector
+cmd clear @p
+wait 2
+give gadomancyawakened:infusion_claw 1
+wait 3
+hold 0
+use 2 -61 3
+wait 6
+await infusion_claw placed by client | 60 | execute if block 2 -60 3 gadomancyawakened:infusion_claw
+cmd clear @p
+wait 2
+give gadomancyawakened:node_manipulator 1
+wait 3
+hold 0
+use 4 -61 3
+wait 6
+await node_manipulator placed by client | 60 | execute if block 4 -60 3 gadomancyawakened:node_manipulator
+cmd clear @p
+wait 2
+give gadomancyawakened:node_stabiliser 1
+wait 3
+hold 0
+use -4 -61 5
+wait 6
+await node_stabiliser placed by client | 60 | execute if block -4 -60 5 gadomancyawakened:node_stabiliser
+cmd clear @p
+wait 2
+give gadomancyawakened:aura_pylon 1
+wait 3
+hold 0
+use -2 -61 5
+wait 6
+await aura_pylon placed by client | 60 | execute if block -2 -60 5 gadomancyawakened:aura_pylon
+cmd clear @p
+wait 2
+give gadomancyawakened:remote_jar 1
+wait 3
+hold 0
+use 0 -61 5
+wait 6
+await remote_jar placed by client | 60 | execute if block 0 -60 5 gadomancyawakened:remote_jar
+cmd clear @p
+wait 2
+give gadomancyawakened:thaumium_remote_jar 1
+wait 3
+hold 0
+use 2 -61 5
+wait 6
+await thaumium_remote_jar placed by client | 60 | execute if block 2 -60 5 gadomancyawakened:thaumium_remote_jar
+cmd clear @p
+wait 2
+give gadomancyawakened:void_remote_jar 1
+wait 3
+hold 0
+use 4 -61 5
+wait 6
+await void_remote_jar placed by client | 60 | execute if block 4 -60 5 gadomancyawakened:void_remote_jar
+log sticky jar: a remote jar item with the sticky component, stuck to a wall
+cmd setblock 6 -60 0 minecraft:stone
+cmd clear @p
+wait 2
+give gadomancyawakened:remote_jar[gadomancyawakened:sticky={}] 1
+wait 3
+hold 0
+use 6 -60 0 east
+wait 6
+await sticky jar placed | 60 | execute if block 7 -60 0 gadomancyawakened:sticky_jar
+log arcane packager menu
+cmd clear @p
+wait 2
+hold 0
+use -4 -60 3
+wait 10
+expectmenu packager menu open | gadomancyawakened:arcane_packager
+dump
+shotafter 3 gado_packager_menu
+close
+wait 5
+log items: familiar, aura core, runes, keys, lens
+cmd clear @p
+wait 2
+give gadomancyawakened:ethereal_familiar 1
+give gadomancyawakened:ethereal_familiar[gadomancyawakened:familiar={aspect:"thaumaturge:ignis"}] 1
+give gadomancyawakened:aura_core 1
+give gadomancyawakened:aura_core[gadomancyawakened:core_aspect="thaumaturge:ignis"] 1
+give gadomancyawakened:familiar_augment[gadomancyawakened:augment={augment:"fire",level:1}] 1
+give gadomancyawakened:rift_key 1
+give gadomancyawakened:keepers_lens 1
+give gadomancyawakened:void_element 1
+give gadomancyawakened:knowledge_book 1
+give gadomancyawakened:arcane_package 1
+wait 5
+expectinv ethereal familiar held | gadomancyawakened:ethereal_familiar | 2
+expectinv aura core held | gadomancyawakened:aura_core | 2
+expectinv rift key held | gadomancyawakened:rift_key | 1
+expectinv keepers lens held | gadomancyawakened:keepers_lens | 1
+log rift key and lens use, familiar and core use in the air
+hold 0
+useair
+wait 8
+hold 1
+useair
+wait 8
+hold 2
+useair
+wait 8
+hold 3
+useair
+wait 8
+hold 4
+useair
+wait 8
+hold 5
+useair
+wait 8
+hold 6
+useair
+wait 8
+log armour disguise: worn pieces and an armour stand, third person
+cmd item replace entity @p armor.chest with minecraft:iron_chestplate[gadomancyawakened:disguise="minecraft:diamond_chestplate"]
+cmd item replace entity @p armor.legs with minecraft:iron_leggings[gadomancyawakened:disguise="minecraft:air"]
+cmd item replace entity @p armor.head with minecraft:iron_helmet[gadomancyawakened:keeper_lens={},gadomancyawakened:disguise="minecraft:golden_helmet"]
+cmd item replace entity @p armor.feet with minecraft:iron_boots[gadomancyawakened:disguise="minecraft:netherite_boots"]
+cmd kill @e[type=minecraft:armor_stand]
+cmd summon minecraft:armor_stand 3 -60 -3 {ArmorItems:[{id:"minecraft:iron_boots",count:1,components:{"gadomancyawakened:disguise":"minecraft:diamond_boots"}},{id:"minecraft:iron_leggings",count:1,components:{"gadomancyawakened:disguise":"minecraft:air"}},{id:"minecraft:iron_chestplate",count:1,components:{"gadomancyawakened:disguise":"minecraft:netherite_chestplate"}},{id:"minecraft:iron_helmet",count:1,components:{"gadomancyawakened:disguise":"minecraft:diamond_helmet"}}]}
+wait 5
+assert armour stand summoned | execute if entity @e[type=minecraft:armor_stand]
+cmd tp @p 3 -60 0 180 10
+wait 5
+key key.togglePerspective tap
+wait 40
+shotafter 3 gado_armour_third_person
+key key.togglePerspective tap
+key key.togglePerspective tap
+wait 30
+shotafter 3 gado_armour_front
+key key.togglePerspective tap
+wait 20
+log jars in view for the renderer: remote jar and sticky jar blocks and items
+cmd tp @p 0 -59 9 180 20
+wait 5
+shotafter 3 gado_jars_blocks
+cmd tp @p 11 -59 0 -90 10
+wait 5
+shotafter 3 gado_sticky_jar
+cmd give @p gadomancyawakened:remote_jar 1
+wait 3
+screen inventory
+wait 10
+shotafter 3 gado_inventory
+screen none
+wait 5
+log done
+
+cmd gamemode survival @p
+cmd fill -2 -61 -2 3 -61 3 minecraft:stone
+cmd fill -2 -60 -2 3 -55 3 minecraft:air
+cmd tp @p 0.5 -60 0.5 0 0
+cmd clear @p
+give gadomancyawakened:arcane_packager 1
+wait 5
+hold 0
+use 0 -61 2 up
+await Packager placed from hand | 60 | execute if block 0 -60 2 gadomancyawakened:arcane_packager
+give minecraft:diamond 3
+give minecraft:leather 1
+give minecraft:string 1
+wait 5
+use 0 -60 2 north
+wait 8
+expectmenu Opened packager | gadomancyawakened:arcane_packager
+put minecraft:diamond c0 3
+put minecraft:leather c9 1
+put minecraft:string c10 1
+expectslot Cargo loaded | c0 | minecraft:diamond | 3
+cmd setblock 1 -60 2 minecraft:redstone_block
+wait 60
+expectslot Package produced | c11 | gadomancyawakened:arcane_package | 1
+click c11 0 SWAP
+expectinv Collected package | gadomancyawakened:arcane_package | 1
+close
+wait 5
+hold 0
+wait 4
+useair
+wait 35
+expectinv Unpacked original diamonds | minecraft:diamond | 3

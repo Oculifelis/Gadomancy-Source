@@ -10,16 +10,34 @@
       "amount": 20
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:amber",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:amber"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:amber"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:amber"
+    }
   ],
   "instability": 3,
   "research": {

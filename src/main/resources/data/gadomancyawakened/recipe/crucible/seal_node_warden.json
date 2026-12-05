@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 5
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:seal_blank"
+  },
+  "research": {
+    "entry": "gadomancyawakened:golem_node_warden"
+  },
+  "result": {
+    "id": "gadomancyawakened:seal_node_warden"
+  }
+}

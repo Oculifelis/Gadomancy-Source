@@ -15,9 +15,15 @@
     }
   ],
   "key": {
-    "G": "#c:ingots/gold",
-    "M": "thaumaturge:mirrored_glass",
-    "J": "thaumaturge:jar_normal"
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "M": {
+      "item": "thaumaturge:mirrored_glass"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    }
   },
   "pattern": [
     "GMG",

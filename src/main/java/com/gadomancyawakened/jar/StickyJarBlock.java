@@ -26,7 +26,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A jar stuck to a wall or ceiling with slime. MOUNT is the face the jar's bottom rests against; KIND says which jar it
@@ -58,7 +58,7 @@ public class StickyJarBlock extends AbstractBlockJar {
     }
 
     @Override
-    protected BlockEntityType<? extends AbstractBlockEntityJar> jarType() {
+    public BlockEntityType<? extends AbstractBlockEntityJar> jarType() {
         return GDRegistry.STICKY_JAR_BE.get();
     }
 
@@ -105,7 +105,7 @@ public class StickyJarBlock extends AbstractBlockJar {
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack jar = new ItemStack(state.getValue(KIND).item());
         jar.set(GDComponents.STICKY.get(), Unit.INSTANCE);
         return jar;

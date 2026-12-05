@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Crafting-grid steps for the familiar. The original fixed a familiar's aspect and each augment level inside one
@@ -22,9 +22,11 @@ import org.jspecify.annotations.Nullable;
  * if the rune's level is exactly the next level and the original's exclusions allow it.
  */
 public class FamiliarRecipe extends CustomRecipe {
-    public static final FamiliarRecipe INSTANCE = new FamiliarRecipe();
-    public static final RecipeSerializer<FamiliarRecipe> SERIALIZER = new RecipeSerializer<>(MapCodec.unit(INSTANCE),
-            StreamCodec.<RegistryFriendlyByteBuf, FamiliarRecipe>unit(INSTANCE));
+    public static final RecipeSerializer<FamiliarRecipe> SERIALIZER = new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(FamiliarRecipe::new);
+
+    public FamiliarRecipe(net.minecraft.world.item.crafting.CraftingBookCategory category) {
+        super(category);
+    }
 
     private static @Nullable ItemStack result(CraftingInput input) {
         ItemStack familiar = null;
@@ -67,9 +69,14 @@ public class FamiliarRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input) {
+    public ItemStack assemble(CraftingInput input, net.minecraft.core.HolderLookup.Provider registries) {
         ItemStack out = result(input);
         return out == null ? ItemStack.EMPTY : out;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width * height >= 2;
     }
 
     @Override

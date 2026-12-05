@@ -8,7 +8,6 @@ import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.capability.IPlayerKnowledge;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeType;
-import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.api.research.IResearchCategory;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,16 +18,14 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * The original book finished TC4 research notes. Thaumaturge has no notes, so the port studies a research category
@@ -37,12 +34,12 @@ import org.jspecify.annotations.Nullable;
  * (max(0, 200 - knowledge) + 100) chance of a point, where knowledge sums the {@code gadomancyawakened:knowledge} data map
  * values of blocks within 4 across and 3 up or down (rescanned every 200 ticks). One Cognitio is 150 ticks of fuel.
  */
-public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class KnowledgeBookBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     private static final int TICKS_PER_ESSENTIA = 150;
     private static final int MAX_FUEL = 8 * TICKS_PER_ESSENTIA;
 
     private @Nullable UUID owner;
-    private @Nullable Identifier category;
+    private @Nullable ResourceLocation category;
     private int fuel;
     private int knowledge;
     private int pending;
@@ -86,7 +83,7 @@ public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTr
         int total = 0;
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-4, -3, -4), pos.offset(4, 3, 4))) {
             if (!p.equals(pos)) {
-                Integer v = level.getBlockState(p).typeHolder().getData(GDDataMaps.KNOWLEDGE);
+                Integer v = level.getBlockState(p).getBlockHolder().getData(GDDataMaps.KNOWLEDGE);
                 total += v == null ? 0 : v;
             }
         }
@@ -94,20 +91,20 @@ public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTr
     }
 
     void cycleCategory(ServerPlayer player) {
-        List<Identifier> ids = new ArrayList<>(player.level().registryAccess().lookupOrThrow(IResearchCategory.REGISTRY_KEY)
-                .listElementIds().map(ResourceKey::identifier).sorted().toList());
+        List<ResourceLocation> ids = new ArrayList<>(player.level().registryAccess().lookupOrThrow(IResearchCategory.REGISTRY_KEY)
+                .listElementIds().map(ResourceKey::location).sorted().toList());
         if (ids.isEmpty()) {
             return;
         }
         int at = category == null ? -1 : ids.indexOf(category);
         category = ids.get((at + 1) % ids.size());
         setChanged();
-        player.sendOverlayMessage(Component.translatable("gadomancyawakened.knowledge_book.category", categoryName()));
+        player.displayClientMessage(Component.translatable("gadomancyawakened.knowledge_book.category", categoryName()), true);
     }
 
     void report(ServerPlayer player) {
-        player.sendOverlayMessage(Component.translatable("gadomancyawakened.knowledge_book.status", categoryName(), knowledge,
-                fuel / TICKS_PER_ESSENTIA));
+        player.displayClientMessage(Component.translatable("gadomancyawakened.knowledge_book.status", categoryName(), knowledge,
+                fuel / TICKS_PER_ESSENTIA), true);
     }
 
     private Component categoryName() {
@@ -160,11 +157,13 @@ public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTr
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        return side(face) && type.is(TTAspects.COGNITIO) ? Math.max(0, (MAX_FUEL - fuel) / TICKS_PER_ESSENTIA) : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (!side(face) || !type.is(TTAspects.COGNITIO)) {
-            return 0;
-        }
-        int added = Math.min(amount, (MAX_FUEL - fuel) / TICKS_PER_ESSENTIA);
+        int added = Math.max(0, Math.min(amount, spaceFor(type, face)));
         fuel += added * TICKS_PER_ESSENTIA;
         if (added > 0) {
             setChanged();
@@ -188,19 +187,21 @@ public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTr
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        var input = com.gadomancyawakened.util.TagIO.in(tag, registries);
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
-        category = input.read("category", Identifier.CODEC).orElse(null);
+        category = input.read("category", ResourceLocation.CODEC).orElse(null);
         fuel = input.getIntOr("fuel", 0);
         pending = input.getIntOr("pending", 0);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        var output = com.gadomancyawakened.util.TagIO.out(tag, registries);
         output.storeNullable("owner", UUIDUtil.CODEC, owner);
-        output.storeNullable("category", Identifier.CODEC, category);
+        output.storeNullable("category", ResourceLocation.CODEC, category);
         output.putInt("fuel", fuel);
         output.putInt("pending", pending);
     }

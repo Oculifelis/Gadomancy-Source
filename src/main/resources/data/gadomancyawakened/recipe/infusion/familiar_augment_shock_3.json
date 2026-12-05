@@ -18,24 +18,58 @@
       "amount": 36
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "thaumaturge:crystal_aer",
-    "thaumaturge:alumentum",
-    "thaumaturge:quicksilver",
-    "thaumaturge:alumentum",
-    "minecraft:nether_star",
-    "thaumaturge:alumentum",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "thaumaturge:crystal_aer",
-    "thaumaturge:alumentum",
-    "thaumaturge:quicksilver",
-    "thaumaturge:alumentum",
-    "minecraft:nether_star",
-    "thaumaturge:alumentum"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    }
   ],
   "instability": 8,
   "research": {

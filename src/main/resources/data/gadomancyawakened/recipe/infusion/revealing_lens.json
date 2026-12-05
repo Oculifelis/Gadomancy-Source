@@ -10,10 +10,16 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:goggles_revealing",
+  "catalyst": {
+    "item": "thaumaturge:goggles_revealing"
+  },
   "components": [
-    "thaumaturge:salis_mundus",
-    "thaumaturge:salis_mundus"
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
   ],
   "instability": 4,
   "research": {

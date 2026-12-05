@@ -1,0 +1,48 @@
+{
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.aura_mixing.title",
+  "parents": [
+    "gadomancyawakened:aura_pylon"
+  ],
+  "column": 2,
+  "row": 4,
+  "icons": [
+    "gadomancyawakened:aura_pylon"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.aura_mixing.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_mixing.stage_1",
+      "recipes": []
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

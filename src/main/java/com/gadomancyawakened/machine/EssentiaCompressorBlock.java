@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -29,7 +30,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Essentia Compressor: three of these stacked and struck with a wand form one tall store. The bottom holds the essentia,
@@ -66,7 +67,7 @@ public class EssentiaCompressorBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (!(stack.getItem() instanceof ItemWand) || state.getValue(PART) != Part.NONE) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -76,20 +77,20 @@ public class EssentiaCompressorBlock extends BaseEntityBlock {
             bottom = bottom.below();
         }
         if (!isLoose(level, bottom.above()) || !isLoose(level, bottom.above(2))) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(stack, player, GDDataMaps.formCost(this), false, false)) {
-            player.sendOverlayMessage(Component.translatable("gadomancyawakened.compressor.no_vis"));
-            return InteractionResult.FAIL;
+        if (!WandVisHelper.payCosts(stack, player, GDDataMaps.formCost(this), true, false)) {
+            player.displayClientMessage(Component.translatable("gadomancyawakened.compressor.no_vis"), true);
+            return ItemInteractionResult.FAIL;
         }
         level.setBlock(bottom, defaultBlockState().setValue(PART, Part.BOTTOM), 3);
         level.setBlock(bottom.above(), defaultBlockState().setValue(PART, Part.MIDDLE), 3);
         level.setBlock(bottom.above(2), defaultBlockState().setValue(PART, Part.TOP), 3);
         level.playSound(null, bottom.above(), SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 0.8F, 0.6F);
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     private boolean isLoose(Level level, BlockPos pos) {

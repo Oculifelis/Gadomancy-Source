@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 4
+    }
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "thaumaturge:crystal_ordo"
+    }
+  },
+  "pattern": [
+    "NGN",
+    "GCG",
+    "NGN"
+  ],
+  "research": {
+    "entry": "gadomancyawakened:pylon_upgrades",
+    "stage": 0
+  },
+  "result": {
+    "id": "gadomancyawakened:thrift_band"
+  },
+  "vis": 40
+}

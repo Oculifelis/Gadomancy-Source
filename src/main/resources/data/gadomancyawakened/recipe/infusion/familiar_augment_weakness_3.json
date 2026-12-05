@@ -22,24 +22,58 @@
       "amount": 32
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:ender_eye",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:essentia_crystal",
-    "minecraft:ender_eye",
-    "minecraft:nether_star",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:essentia_crystal",
-    "minecraft:ender_eye",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:crystal_perditio",
-    "thaumaturge:essentia_crystal",
-    "minecraft:ender_eye",
-    "minecraft:nether_star",
-    "thaumaturge:crystal_perditio"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    }
   ],
   "instability": 10,
   "research": {

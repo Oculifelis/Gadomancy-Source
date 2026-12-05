@@ -19,9 +19,15 @@
     }
   ],
   "key": {
-    "T": "thaumaturge:tube_buffer",
-    "S": "thaumaturge:log_silverwood",
-    "J": "thaumaturge:jar_normal"
+    "T": {
+      "item": "thaumaturge:tube_buffer"
+    },
+    "S": {
+      "item": "thaumaturge:log_silverwood"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    }
   },
   "pattern": [
     "TST",

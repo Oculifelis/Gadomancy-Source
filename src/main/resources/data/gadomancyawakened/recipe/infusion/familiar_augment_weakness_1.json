@@ -18,16 +18,34 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:dead_bush",
-    "thaumaturge:essentia_crystal",
-    "minecraft:string",
-    "thaumaturge:essentia_crystal",
-    "minecraft:dead_bush",
-    "thaumaturge:essentia_crystal",
-    "minecraft:string"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:dead_bush"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:dead_bush"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:string"
+    }
   ],
   "instability": 6,
   "research": {

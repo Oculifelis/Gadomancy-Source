@@ -2,6 +2,9 @@ modLoader="javafml"
 loaderVersion="[4,)"
 license="${mod_license}"
 
+[[mixins]]
+config="gadomancyawakened.mixins.json"
+
 [[mods]]
 modId="${mod_id}"
 version="${mod_version}"
@@ -9,14 +12,14 @@ displayName="${mod_name}"
 authors="Oculifelis"
 credits="Original Gadomancy by makeo and HellFirePvP, maintained for 1.7.10 by the GTNewHorizons team. Thaumaturge by Leclowndu93150 and contributors. Port and new textures by Oculifelis."
 description='''
-A port of Gadomancy (Thaumcraft 4 addon, GTNH 1.5.17) to Thaumaturge on NeoForge 26.1.2.
+A port of Gadomancy (Thaumcraft 4 addon, GTNH 1.5.17) to Thaumaturge on NeoForge 1.21.1.
 Golem materials, seals and accessories; remote and sticky jars; the Arcane Dropper, Arcane Packager, Essentia Compressor, Block Protector and Book of Knowledge; aura cores, aura pylons, the Infusion Claw and the Node Manipulator; the Ethereal Familiar, revealing and disguised armour, and four new potions.
 '''
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"
-    versionRange="[26.1.2.71,)"
+    versionRange="[21.1.259,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.${mod_id}]]
@@ -28,7 +31,7 @@ Golem materials, seals and accessories; remote and sticky jars; the Arcane Dropp
 [[dependencies.${mod_id}]]
     modId="curios"
     type="required"
-    versionRange="[15,)"
+    versionRange="[9.0.0,)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.${mod_id}]]

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -29,11 +30,11 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Aura Pylon: three pylons with a Pylon Peak on top, struck on the peak with a wand (150 of each primal), form one
- * pylon. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and runs the effects).
+ * pylon. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and upgrade and runs the effects).
  */
 public class AuraPylonBlock extends BaseEntityBlock {
     public static final MapCodec<AuraPylonBlock> CODEC = simpleCodec(AuraPylonBlock::new);
@@ -79,8 +80,8 @@ public class AuraPylonBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(wand, player, GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()), false, false)) {
-            player.sendOverlayMessage(Component.translatable("gadomancyawakened.pylon.no_vis"));
+        if (!WandVisHelper.payCosts(wand, player, GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()), true, false)) {
+            player.displayClientMessage(Component.translatable("gadomancyawakened.pylon.no_vis"), true);
             return InteractionResult.FAIL;
         }
         BlockState pylon = GDRegistry.AURA_PYLON.get().defaultBlockState();
@@ -119,6 +120,14 @@ public class AuraPylonBlock extends BaseEntityBlock {
                 level.setBlock(core.below(i), s.setValue(PART, Part.LOOSE), 3);
             }
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof AuraPylonBlockEntity be) {
+            be.preRemoveSideEffects(pos, state);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override
@@ -171,27 +180,46 @@ public class AuraPylonBlock extends BaseEntityBlock {
         }
 
         @Override
-        protected BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader level,
-                                         net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos,
-                                         net.minecraft.core.Direction direction, BlockPos neighbourPos, BlockState neighbour,
-                                         net.minecraft.util.RandomSource random) {
+        protected BlockState updateShape(BlockState state, net.minecraft.core.Direction direction, BlockState neighbour,
+                                         net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
             return canSurvive(state, level, pos) ? state : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
         }
 
         @Override
-        protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-            InteractionResult r = tryForm(stack, level, pos, player);
-            return r == InteractionResult.PASS ? super.useItemOn(stack, state, level, pos, player, hand, hit) : r;
+            ItemInteractionResult r = asItemResult(tryForm(stack, level, pos, player));
+            if (r == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION && GDDataMaps.auraUpgrade(stack).isPresent()
+                    && level.getBlockEntity(pos.below()) instanceof AuraPylonBlockEntity core
+                    && level.getBlockState(pos.below()).getValue(PART) == Part.CORE) {
+                if (!level.isClientSide()) {
+                    if (!core.insertUpgrade(stack)) {
+                        return ItemInteractionResult.FAIL;
+                    }
+                    level.playSound(null, pos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 0.6F, 1.4F);
+                }
+                return ItemInteractionResult.SUCCESS;
+            }
+            return r == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION ? super.useItemOn(stack, state, level, pos, player, hand, hit) : r;
+        }
+
+        private static ItemInteractionResult asItemResult(InteractionResult r) {
+            if (r == InteractionResult.PASS) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (r == InteractionResult.FAIL) {
+                return ItemInteractionResult.FAIL;
+            }
+            return r == InteractionResult.CONSUME ? ItemInteractionResult.CONSUME : ItemInteractionResult.SUCCESS;
         }
 
         @Override
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level.getBlockEntity(pos.below()) instanceof AuraPylonBlockEntity core) {
                 if (!level.isClientSide()) {
-                    ItemStack crystal = core.takeCrystal();
-                    if (!crystal.isEmpty()) {
-                        player.getInventory().placeItemBackInInventory(crystal);
+                    ItemStack out = player.isShiftKeyDown() ? core.takeUpgrade() : core.takeCrystal();
+                    if (!out.isEmpty()) {
+                        player.getInventory().placeItemBackInInventory(out);
                     }
                 }
                 return InteractionResult.SUCCESS;

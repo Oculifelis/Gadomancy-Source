@@ -2,7 +2,7 @@ package com.gadomancyawakened.client;
 
 import com.gadomancyawakened.machine.ArcanePackagerBlockEntity;
 import com.gadomancyawakened.machine.ArcanePackagerMenu;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -23,7 +23,9 @@ public class ArcanePackagerScreen extends AbstractContainerScreen<ArcanePackager
     private Button disguise;
 
     public ArcanePackagerScreen(ArcanePackagerMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 166);
+        super(menu, inventory, title);
+        imageWidth = 176;
+        imageHeight = 166;
         inventoryLabelY = imageHeight - 94;
     }
 
@@ -50,8 +52,7 @@ public class ArcanePackagerScreen extends AbstractContainerScreen<ArcanePackager
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
-        super.extractBackground(g, mouseX, mouseY, a);
+    protected void renderBg(GuiGraphics g, float a, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
         g.fill(x, y, x + imageWidth, y + imageHeight, EDGE_DARK);
@@ -71,7 +72,7 @@ public class ArcanePackagerScreen extends AbstractContainerScreen<ArcanePackager
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float a) {
         int settings = menu.settings();
         essentia.setTooltip(net.minecraft.client.gui.components.Tooltip.create(label("essentia", (settings & ArcanePackagerBlockEntity.USE_ESSENTIA) != 0)));
         auto.setTooltip(net.minecraft.client.gui.components.Tooltip.create(label("auto", (settings & ArcanePackagerBlockEntity.AUTO_START) != 0)));
@@ -79,6 +80,7 @@ public class ArcanePackagerScreen extends AbstractContainerScreen<ArcanePackager
         essentia.setMessage(Component.literal((settings & ArcanePackagerBlockEntity.USE_ESSENTIA) != 0 ? "E" : "L"));
         auto.setMessage(Component.literal((settings & ArcanePackagerBlockEntity.AUTO_START) != 0 ? "A" : "R"));
         disguise.setMessage(Component.literal((settings & ArcanePackagerBlockEntity.DISGUISE) != 0 ? "D" : "-"));
-        super.extractRenderState(g, mouseX, mouseY, a);
+        super.render(g, mouseX, mouseY, a);
+        renderTooltip(g, mouseX, mouseY);
     }
 }

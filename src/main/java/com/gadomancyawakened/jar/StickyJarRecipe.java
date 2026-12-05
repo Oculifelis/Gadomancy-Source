@@ -11,16 +11,18 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A jar (warded, void or remote) with a slimeball directly below it, and nothing else, becomes the same jar, contents
  * and all, made sticky. As in the original the slime must sit right under the jar, and a sticky jar cannot be re-done.
  */
 public class StickyJarRecipe extends CustomRecipe {
-    public static final StickyJarRecipe INSTANCE = new StickyJarRecipe();
-    public static final RecipeSerializer<StickyJarRecipe> SERIALIZER = new RecipeSerializer<>(MapCodec.unit(INSTANCE),
-            StreamCodec.<RegistryFriendlyByteBuf, StickyJarRecipe>unit(INSTANCE));
+    public static final RecipeSerializer<StickyJarRecipe> SERIALIZER = new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(StickyJarRecipe::new);
+
+    public StickyJarRecipe(net.minecraft.world.item.crafting.CraftingBookCategory category) {
+        super(category);
+    }
 
     private static @Nullable ItemStack jar(CraftingInput input) {
         ItemStack jar = null;
@@ -49,7 +51,7 @@ public class StickyJarRecipe extends CustomRecipe {
     }
 
     @Override
-    public ItemStack assemble(CraftingInput input) {
+    public ItemStack assemble(CraftingInput input, net.minecraft.core.HolderLookup.Provider registries) {
         ItemStack jar = jar(input);
         if (jar == null) {
             return ItemStack.EMPTY;
@@ -57,6 +59,11 @@ public class StickyJarRecipe extends CustomRecipe {
         ItemStack out = jar.copyWithCount(1);
         out.set(GDComponents.STICKY.get(), Unit.INSTANCE);
         return out;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width * height >= 2;
     }
 
     @Override

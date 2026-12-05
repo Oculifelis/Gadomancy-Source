@@ -18,20 +18,46 @@
       "amount": 34
     }
   ],
-  "catalyst": "thaumaturge:primal_charm",
+  "catalyst": {
+    "item": "thaumaturge:primal_charm"
+  },
   "components": [
-    "thaumaturge:crystal_aer",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:crystal_ignis",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:crystal_aqua",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:crystal_terra",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:ingot_thaumium"
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:crystal_ignis"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:crystal_aqua"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:crystal_terra"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
   ],
   "instability": 6,
   "research": {

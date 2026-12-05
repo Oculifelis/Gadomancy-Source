@@ -1,0 +1,50 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gadomancyawakened:item/familiar_augment_shock"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 1
+      },
+      "model": "gadomancyawakened:item/familiar_augment_shock"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 2
+      },
+      "model": "gadomancyawakened:item/familiar_augment_fire"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 3
+      },
+      "model": "gadomancyawakened:item/familiar_augment_poison"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 4
+      },
+      "model": "gadomancyawakened:item/familiar_augment_weakness"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 5
+      },
+      "model": "gadomancyawakened:item/familiar_augment_damage"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 6
+      },
+      "model": "gadomancyawakened:item/familiar_augment_range"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:augment": 7
+      },
+      "model": "gadomancyawakened:item/familiar_augment_speed"
+    }
+  ]
+}

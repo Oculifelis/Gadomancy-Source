@@ -15,10 +15,18 @@
     }
   ],
   "key": {
-    "G": "#c:ingots/gold",
-    "I": "#c:ingots/iron",
-    "M": "thaumaturge:mind_clockwork",
-    "S": "minecraft:shield"
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "item": "thaumaturge:mind_clockwork"
+    },
+    "S": {
+      "item": "minecraft:shield"
+    }
   },
   "pattern": [
     " G ",

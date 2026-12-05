@@ -1,7 +1,7 @@
 {
   "type": "thaumaturge:infusion",
   "catalyst": {
-    "neoforge:ingredient_type": "neoforge:components",
+    "type": "neoforge:components",
     "items": "gadomancyawakened:aura_core",
     "components": {
       "gadomancyawakened:core_aspect": "thaumaturge:perditio"
@@ -39,18 +39,42 @@
     }
   ],
   "components": [
-    "thaumaturge:eldritch_stone_crystal",
-    "thaumaturge:stone_ancient",
-    "thaumaturge:stone_ancient_glyphed",
-    "minecraft:lodestone",
-    "thaumaturge:stone_ancient_glyphed",
-    "thaumaturge:stone_ancient",
-    "thaumaturge:eldritch_stone_crystal",
-    "thaumaturge:stone_ancient",
-    "thaumaturge:stone_ancient_glyphed",
-    "minecraft:lodestone",
-    "thaumaturge:stone_ancient_glyphed",
-    "thaumaturge:stone_ancient"
+    {
+      "item": "thaumaturge:eldritch_stone_crystal"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    },
+    {
+      "item": "thaumaturge:stone_ancient_glyphed"
+    },
+    {
+      "item": "minecraft:lodestone"
+    },
+    {
+      "item": "thaumaturge:stone_ancient_glyphed"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    },
+    {
+      "item": "thaumaturge:eldritch_stone_crystal"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    },
+    {
+      "item": "thaumaturge:stone_ancient_glyphed"
+    },
+    {
+      "item": "minecraft:lodestone"
+    },
+    {
+      "item": "thaumaturge:stone_ancient_glyphed"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    }
   ],
   "research": {
     "entry": "gadomancyawakened:ancient_stones"

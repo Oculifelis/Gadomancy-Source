@@ -66,7 +66,7 @@ public final class GrowingNodes {
 
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, GadomancyAwakened.MODID);
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<State>> GROWING = ATTACHMENTS.register("growing_node",
-            () -> AttachmentType.builder(() -> State.NEW).serialize(State.CODEC.fieldOf("state")).build());
+            () -> AttachmentType.builder(() -> State.NEW).serialize(State.CODEC).build());
 
     private static final Set<BlockEntityNode> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
 
@@ -92,7 +92,11 @@ public final class GrowingNodes {
     }
 
     private static void onChunkLoad(ChunkEvent.Load event) {
-        for (BlockEntity be : event.getChunk().getBlockEntities().values()) {
+        if (!(event.getLevel() instanceof ServerLevel)) return;
+        if (!(event.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) {
+            return;
+        }
+        for (BlockEntity be : chunk.getBlockEntities().values()) {
             if (be instanceof BlockEntityNode node && node.hasData(GROWING)) {
                 LOADED.add(node);
             }
@@ -115,11 +119,14 @@ public final class GrowingNodes {
     }
 
     private static String key(Holder<IAspect> a) {
-        return a.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
+        return a.unwrapKey().map(k -> k.location().toString()).orElse("?");
     }
 
     private static void tick(ServerLevel level, BlockEntityNode node) {
         BlockPos pos = node.getBlockPos();
+        if (NodeStabiliserBlockEntity.holds(level, pos)) {
+            return;
+        }
         Vec3 centre = Vec3.atCenterOf(pos);
         long t = level.getGameTime();
         // Vortex: draw in vis crystals and eat those that arrive.
@@ -147,7 +154,7 @@ public final class GrowingNodes {
                 if (s.unhappiness() > level.getRandom().nextInt(160000)) {
                     float frac = s.unhappiness() / HAPPINESS_CAP;
                     float dmg = frac <= 0.3F ? 2 : frac <= 0.6F ? 5 : frac <= 0.9F ? 8 : 12;
-                    e.hurtServer(level, level.damageSources().magic(), dmg);
+                    e.hurt(level.damageSources().magic(), dmg);
                     level.sendParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY() + 1, e.getZ(), 6, 0.2, 0.4, 0.2, 0.1);
                 }
             }
@@ -161,7 +168,8 @@ public final class GrowingNodes {
             BlockPos p = pos.offset(level.getRandom().nextInt(8) - level.getRandom().nextInt(8),
                     level.getRandom().nextInt(8) - level.getRandom().nextInt(8), level.getRandom().nextInt(8) - level.getRandom().nextInt(8));
             if (!p.equals(pos) && level.getBlockEntity(p) instanceof BlockEntityNode prey
-                    && prey.capacity().totalAmount() <= node.capacity().totalAmount()) {
+                    && prey.getAspectsBase().totalAmount() <= node.getAspectsBase().totalAmount()
+                    && !com.gadomancyawakened.golem.NodeWardenBehavior.warded(level, p)) {
                 node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.of(p)));
             }
             return;
@@ -170,18 +178,22 @@ public final class GrowingNodes {
             return;
         }
         BlockPos at = s.prey().get();
-        if (!(level.getBlockEntity(at) instanceof BlockEntityNode prey) || prey.capacity().isEmpty()) {
+        if (com.gadomancyawakened.golem.NodeWardenBehavior.warded(level, at)) {
+            // A golem stands watch over the prey: the hunt breaks off.
+            node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.empty()));
+            return;
+        }
+        if (!(level.getBlockEntity(at) instanceof BlockEntityNode prey) || prey.getAspectsBase().isEmpty()) {
             node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.empty()));
             if (level.getBlockEntity(at) instanceof BlockEntityNode) {
                 level.removeBlock(at, false);
             }
             return;
         }
-        var entries = prey.capacity().entries();
+        var entries = prey.getAspectsBase().entries();
         Holder<IAspect> bite = entries.get(level.getRandom().nextInt(entries.size())).aspect();
-        prey.applyNodeData(new NodeData(prey.kind(), Optional.ofNullable(prey.trait()),
-                prey.getAspects().reduce(bite, 1), prey.capacity().reduce(bite, 1)));
-        prey.invalidateRefill();
+        prey.applyNodeData(new NodeData(prey.getNodeType(), Optional.ofNullable(prey.getNodeModifier()),
+                prey.getAspects().reduce(bite, 1), prey.getAspectsBase().reduce(bite, 1)));
         Vec3 from = Vec3.atCenterOf(at);
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, from.x, from.y, from.z, 4, 0.1, 0.1, 0.1, 0.05);
         feed(level, node, bite, 1.0F);
@@ -189,10 +201,13 @@ public final class GrowingNodes {
 
     /** One point of an aspect reaches the node: refill, then maybe grow, as the original's accept check allows. */
     private static void feed(ServerLevel level, BlockEntityNode node, Holder<IAspect> aspect, float weight) {
+        if (NodeStabiliserBlockEntity.holds(level, node.getBlockPos())) {
+            return;
+        }
         State s = node.getData(GROWING);
         String k = key(aspect);
         AspectList now = node.getAspects();
-        AspectList base = node.capacity();
+        AspectList base = node.getAspectsBase();
         if (now.amountOf(aspect) < base.amountOf(aspect)) {
             set(node, now.add(aspect, 1), base);
             return;
@@ -235,7 +250,7 @@ public final class GrowingNodes {
         AuraHelper.addFlux(level, pos, 20.0F);
         AspectList base = AspectList.EMPTY;
         AspectList now = AspectList.EMPTY;
-        for (AspectInstance a : node.capacity().entries()) {
+        for (AspectInstance a : node.getAspectsBase().entries()) {
             if (level.getRandom().nextInt(4) != 0) {
                 base = base.add(a.aspect(), Math.max(1, a.amount() / 2));
                 now = now.add(a.aspect(), Math.max(1, node.getAspects().amountOf(a.aspect()) / 2));
@@ -245,8 +260,7 @@ public final class GrowingNodes {
     }
 
     private static void set(BlockEntityNode node, AspectList now, AspectList base) {
-        node.applyNodeData(new NodeData(node.kind(), Optional.ofNullable(node.trait()), now, base));
-        node.invalidateRefill();
+        node.applyNodeData(new NodeData(node.getNodeType(), Optional.ofNullable(node.getNodeModifier()), now, base));
     }
 
     @SuppressWarnings("unused")

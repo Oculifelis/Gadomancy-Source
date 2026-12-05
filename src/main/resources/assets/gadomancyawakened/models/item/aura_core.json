@@ -1,0 +1,44 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gadomancyawakened:item/aura_core_blank"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 1
+      },
+      "model": "gadomancyawakened:item/aura_core_aer"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 2
+      },
+      "model": "gadomancyawakened:item/aura_core_terra"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 3
+      },
+      "model": "gadomancyawakened:item/aura_core_ignis"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 4
+      },
+      "model": "gadomancyawakened:item/aura_core_aqua"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 5
+      },
+      "model": "gadomancyawakened:item/aura_core_ordo"
+    },
+    {
+      "predicate": {
+        "gadomancyawakened:core_aspect": 6
+      },
+      "model": "gadomancyawakened:item/aura_core_perditio"
+    }
+  ]
+}

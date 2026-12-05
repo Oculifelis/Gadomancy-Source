@@ -12,7 +12,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 /** An augment rune, made by infusion, that a familiar takes in the crafting grid. Its kind and level are a component. */
 public class AugmentRune extends Item {
@@ -29,7 +28,8 @@ public class AugmentRune extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> tooltipLines, TooltipFlag flag) {
+        Consumer<Component> out = tooltipLines::add;
         Rune rune = stack.get(GDComponents.AUGMENT.get());
         if (rune != null) {
             out.accept(Component.translatable("gadomancyawakened.augment." + rune.augment().getSerializedName())

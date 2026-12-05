@@ -30,7 +30,14 @@ public class ArcanePackagerMenu extends AbstractContainerMenu {
         addSlot(new Gate(container, ArcanePackagerBlockEntity.LEATHER, 98, 17));
         addSlot(new Gate(container, ArcanePackagerBlockEntity.STRING, 98, 53));
         addSlot(new Gate(container, ArcanePackagerBlockEntity.OUTPUT, 134, 35));
-        addStandardInventorySlots(inventory, 8, 84);
+        for (int row = 0; row < 3; row++) {
+            for (int col = 0; col < 9; col++) {
+                addSlot(new net.minecraft.world.inventory.Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+            }
+        }
+        for (int col = 0; col < 9; col++) {
+            addSlot(new net.minecraft.world.inventory.Slot(inventory, col, 8 + col * 18, 142));
+        }
         addDataSlots(data);
     }
 

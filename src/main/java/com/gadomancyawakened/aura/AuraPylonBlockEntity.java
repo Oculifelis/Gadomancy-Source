@@ -1,6 +1,8 @@
 package com.gadomancyawakened.aura;
 
+import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
+import com.gadomancyawakened.machine.MachineEssentiaTransport;
 import com.gadomancyawakened.aura.AuraPylonBlock.Part;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
@@ -8,6 +10,11 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -18,13 +25,12 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.core.Registry;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * One block of a formed Aura Pylon. The core (just under the peak) draws in the nearest vis crystal within 8 blocks
@@ -32,20 +38,33 @@ import org.jspecify.annotations.Nullable;
  * the base holds essentia the core runs the aspect's {@link AuraEffect}s every tick and burns 1 essentia every 32
  * ticks. Values from Gadomancy 1.5.17; the crystal is kept inside the core instead of floating, and use the peak with
  * an empty hand to take it back.
+ *
+ * <p>The core also takes one upgrade (any item in the {@code aura_upgrade} data map), used on the peak; it scales the
+ * aura's reach, essentia use and pulse rate. Sneak with an empty hand on the peak to take it back. Two running pylons
+ * of different aspects close enough together also run any matching {@link AuraMix} over the box where their auras
+ * overlap.
  */
-public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     public static final int CAPACITY = 15;
     private static final int SUCTION = 64;
 
     private ItemStack crystal = ItemStack.EMPTY;
+    private ItemStack upgrade = ItemStack.EMPTY;
     private int essentia;
     private int clock;
+    private float burn;
+
+    /** Running cores per dimension, for aura mixing: where each one is, its aspect, its reach and when it last ran. */
+    private record Running(ResourceKey<IAspect> aspect, int range, long seen) {
+    }
+
+    private static final Map<ServerLevel, Map<BlockPos, Running>> RUNNING = new WeakHashMap<>();
 
     public AuraPylonBlockEntity(BlockPos pos, BlockState state) {
         super(GDRegistry.AURA_PYLON_BE.get(), pos, state);
     }
 
-    private Part part() {
+    public Part part() {
         return getBlockState().getValue(AuraPylonBlock.PART);
     }
 
@@ -74,6 +93,32 @@ public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransp
         }
         AspectInstance a = core.crystal.get(TTDataComponents.CRYSTAL_ASPECT.get());
         return a == null ? null : a.aspect();
+    }
+
+    public ItemStack upgrade() {
+        AuraPylonBlockEntity core = core();
+        return core == null ? ItemStack.EMPTY : core.upgrade;
+    }
+
+    private GDDataMaps.AuraUpgrade upgradeData() {
+        return GDDataMaps.auraUpgrade(upgrade).orElse(GDDataMaps.AuraUpgrade.NONE);
+    }
+
+    /** Puts one of this upgrade into the core if it has none yet. Call on the core. */
+    boolean insertUpgrade(ItemStack stack) {
+        if (part() != Part.CORE || !upgrade.isEmpty() || GDDataMaps.auraUpgrade(stack).isEmpty()) {
+            return false;
+        }
+        upgrade = stack.split(1);
+        setChanged();
+        return true;
+    }
+
+    ItemStack takeUpgrade() {
+        ItemStack out = upgrade;
+        upgrade = ItemStack.EMPTY;
+        setChanged();
+        return out;
     }
 
     ItemStack takeCrystal() {
@@ -133,19 +178,78 @@ public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransp
             return;
         }
         ResourceKey<IAspect> key = aspect.unwrapKey().orElse(null);
+        GDDataMaps.AuraUpgrade up = upgradeData();
         if (key != null) {
             BlockPos centre = pos.below();
-            level.registryAccess().lookupOrThrow(AuraEffect.REGISTRY_KEY).stream()
-                    .filter(e -> e.aspect().equals(key))
-                    .forEach(e -> e.pulse(level, centre, clock));
+            int reach = 0;
+            for (AuraEffect e : level.registryAccess().registryOrThrow(AuraEffect.REGISTRY_KEY)) {
+                if (e.aspect().equals(key)) {
+                    e.pulse(level, centre, clock, up.range(), up.interval());
+                    reach = Math.max(reach, e.scaledRange(up.range()));
+                }
+            }
+            mix(level, centre, key, reach == 0 ? Math.max(1, Math.round(8 * up.range())) : reach);
         }
-        if (clock % 32 == 0) {
+        burn += up.use();
+        if (burn >= 32) {
+            burn -= 32;
             base.essentia--;
             base.setChanged();
         }
         if (clock % 10 == 0) {
             level.sendParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.6, pos.getZ() + 0.5, 1, 0.1, 0.1, 0.1, 0.01);
         }
+    }
+
+    /**
+     * Records this core as running and, against every other running core of a different aspect nearby, runs the
+     * matching aura mixes over the overlap of the two auras. Each pair is handled by the core at the lower position.
+     */
+    private void mix(ServerLevel level, BlockPos centre, ResourceKey<IAspect> key, int reach) {
+        long now = level.getGameTime();
+        Map<BlockPos, Running> here = RUNNING.computeIfAbsent(level, k -> new HashMap<>());
+        here.put(centre.immutable(), new Running(key, reach, now));
+        Registry<AuraMix> mixes = level.registryAccess().registryOrThrow(AuraMix.REGISTRY_KEY);
+        if (mixes.size() == 0) {
+            return;
+        }
+        for (Iterator<Map.Entry<BlockPos, Running>> it = here.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<BlockPos, Running> e = it.next();
+            Running other = e.getValue();
+            if (now - other.seen() > 40) {
+                it.remove();
+                continue;
+            }
+            BlockPos at = e.getKey();
+            if (at.equals(centre) || other.aspect().equals(key) || at.compareTo(centre) < 0 || now - other.seen() > 2) {
+                continue;
+            }
+            double dist = Math.sqrt(at.distSqr(centre));
+            AABB overlap = null;
+            for (AuraMix m : mixes) {
+                if (m.matches(key, other.aspect()) && dist <= m.distance()) {
+                    if (overlap == null) {
+                        AABB mine = new AABB(centre).inflate(reach);
+                        AABB theirs = new AABB(at).inflate(other.range());
+                        if (!mine.intersects(theirs)) {
+                            break;
+                        }
+                        overlap = mine.intersect(theirs);
+                    }
+                    m.pulse(level, overlap, now);
+                }
+            }
+        }
+    }
+
+    /** Running pylons near a spot, for the Keeper's Lens: centre, aspect and reach. */
+    public static List<Map.Entry<BlockPos, Integer>> runningNear(ServerLevel level, BlockPos pos, int radius) {
+        Map<BlockPos, Running> here = RUNNING.getOrDefault(level, Map.of());
+        long now = level.getGameTime();
+        return here.entrySet().stream()
+                .filter(e -> now - e.getValue().seen() <= 40 && e.getKey().closerThan(pos, radius))
+                .map(e -> Map.entry(e.getKey(), e.getValue().range()))
+                .toList();
     }
 
     /** Draws loose vis crystals in from 8 blocks round and swallows the first that reaches the column. */
@@ -169,11 +273,15 @@ public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransp
         }
     }
 
-    @Override
+    /** Drops what the block holds when it is broken; called from the block's onRemove. */
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level != null && !crystal.isEmpty()) {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, crystal);
             crystal = ItemStack.EMPTY;
+        }
+        if (level != null && !upgrade.isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, upgrade);
+            upgrade = ItemStack.EMPTY;
         }
     }
 
@@ -218,11 +326,13 @@ public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransp
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        return inlet(face) && type.equals(aspect()) ? Math.max(0, CAPACITY - essentia) : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (!inlet(face) || !type.equals(aspect())) {
-            return 0;
-        }
-        int added = Math.min(amount, CAPACITY - essentia);
+        int added = Math.max(0, Math.min(amount, spaceFor(type, face)));
         essentia += added;
         if (added > 0) {
             setChanged();
@@ -246,19 +356,27 @@ public class AuraPylonBlockEntity extends BlockEntity implements IEssentiaTransp
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        var input = com.gadomancyawakened.util.TagIO.in(tag, registries);
         crystal = input.read("crystal", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         essentia = input.getIntOr("essentia", 0);
+        upgrade = input.read("upgrade", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        burn = input.getFloatOr("burn", 0f);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        var output = com.gadomancyawakened.util.TagIO.out(tag, registries);
         if (!crystal.isEmpty()) {
             output.store("crystal", ItemStack.OPTIONAL_CODEC, crystal);
         }
         output.putInt("essentia", essentia);
+        if (!upgrade.isEmpty()) {
+            output.store("upgrade", ItemStack.OPTIONAL_CODEC, upgrade);
+        }
+        output.putFloat("burn", burn);
     }
 
     static Holder<IAspect> resolve(Level level, ResourceKey<IAspect> key) {

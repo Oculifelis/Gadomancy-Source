@@ -21,16 +21,16 @@ public class RemoteJarItem extends JarItem {
     }
 
     @Override
-    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+    public net.minecraft.world.InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!player.isShiftKeyDown() || !stack.has(GDComponents.JAR_NETWORK.get())) {
             return super.use(level, player, hand);
         }
         if (!level.isClientSide()) {
             stack.remove(GDComponents.JAR_NETWORK.get());
-            player.sendOverlayMessage(Component.translatable("gadomancyawakened.remote_jar.clear"));
+            player.displayClientMessage(Component.translatable("gadomancyawakened.remote_jar.clear"), true);
         }
-        return InteractionResult.SUCCESS;
+        return net.minecraft.world.InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     /** A stable, pronounceable two-word name for a network (the original drew random words from its lang file). */

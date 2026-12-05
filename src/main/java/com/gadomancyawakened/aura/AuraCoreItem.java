@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 
 /** Aura Core: blank until attuned by {@link AuraCoreRitual}; its primal is the {@code gadomancyawakened:core_aspect} component. */
 public class AuraCoreItem extends Item {
@@ -18,10 +17,11 @@ public class AuraCoreItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> out, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> tooltipLines, TooltipFlag flag) {
+        Consumer<Component> out = tooltipLines::add;
         ResourceKey<IAspect> aspect = stack.get(GDComponents.CORE_ASPECT.get());
         out.accept(aspect == null ? Component.translatable("gadomancyawakened.aura_core.blank").withStyle(ChatFormatting.GRAY)
-                : Component.translatable("aspect." + aspect.identifier().getNamespace() + "." + aspect.identifier().getPath())
+                : Component.translatable("aspect." + aspect.location().getNamespace() + "." + aspect.location().getPath())
                         .withStyle(ChatFormatting.GOLD));
     }
 }

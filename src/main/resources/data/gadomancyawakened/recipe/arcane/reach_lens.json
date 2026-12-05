@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    }
+  ],
+  "key": {
+    "T": {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "thaumaturge:crystal_aer"
+    }
+  },
+  "pattern": [
+    " T ",
+    "GCG",
+    " T "
+  ],
+  "research": {
+    "entry": "gadomancyawakened:pylon_upgrades",
+    "stage": 0
+  },
+  "result": {
+    "id": "gadomancyawakened:reach_lens"
+  },
+  "vis": 40
+}

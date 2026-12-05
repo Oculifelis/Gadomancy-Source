@@ -1,0 +1,16 @@
+{
+  "first": "thaumaturge:humanus",
+  "second": "thaumaturge:instrumentum",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:haste",
+      "amplifier": 1,
+      "add": 6,
+      "cap": 1200,
+      "targets": "players"
+    }
+  ]
+}

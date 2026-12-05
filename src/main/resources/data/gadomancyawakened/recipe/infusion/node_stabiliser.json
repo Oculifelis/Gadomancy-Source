@@ -1,0 +1,51 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 8
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:node_stabilizer_advanced"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "gadomancyawakened:node_stabiliser"
+  },
+  "result": {
+    "id": "gadomancyawakened:node_stabiliser"
+  }
+}

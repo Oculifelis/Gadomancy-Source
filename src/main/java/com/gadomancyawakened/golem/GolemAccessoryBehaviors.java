@@ -11,7 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Server behaviour of Gadomancy's two golem accessories. */
 public final class GolemAccessoryBehaviors {
@@ -36,7 +36,7 @@ public final class GolemAccessoryBehaviors {
      * max health for a silverwood golem, max health / 2.6 for any other (the original's numbers).
      */
     public static final class RunicShield implements GolemAccessoryBehavior<Boolean> {
-        static final Identifier MODIFIER = GadomancyAwakened.id("runic_shielding");
+        static final ResourceLocation MODIFIER = GadomancyAwakened.id("runic_shielding");
         private static final float RECHARGE_PER_TICK = 0.02F;
         private static final float OTHER_MATERIAL_DIVISOR = 2.6F;
 
@@ -125,7 +125,7 @@ public final class GolemAccessoryBehaviors {
         @Override
         public Boolean onAttach(GolemAccessoryContext context, Boolean state, ItemStack attachedStack) {
             if (context.golem() instanceof EntityThaumaturgeGolem golem) {
-                golem.setTrailingOwner(true);
+                golem.setFollowingOwner(true);
             }
             return Boolean.FALSE;
         }
@@ -133,7 +133,7 @@ public final class GolemAccessoryBehaviors {
         @Override
         public void onRemove(GolemAccessoryContext context, Boolean state, ItemStack returnedStack) {
             if (context.golem() instanceof EntityThaumaturgeGolem golem) {
-                golem.setTrailingOwner(false);
+                golem.setFollowingOwner(false);
             }
         }
 
@@ -148,8 +148,8 @@ public final class GolemAccessoryBehaviors {
                 golem.setXRot(45.0F);
                 return sitting;
             }
-            if (!golem.isTrailingOwner()) {
-                golem.setTrailingOwner(true);
+            if (!golem.isFollowingOwner()) {
+                golem.setFollowingOwner(true);
             }
             UUID ownerId = golem.ownerIdentity().orElse(null);
             ServerPlayer owner = ownerId == null ? null : level.getServer().getPlayerList().getPlayer(ownerId);

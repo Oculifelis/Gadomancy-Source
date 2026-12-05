@@ -27,12 +27,20 @@
     }
   ],
   "key": {
-    "L": "thaumaturge:log_greatwood",
-    "R": "thaumaturge:crystal_ordo",
-    "T": "thaumaturge:tube_buffer",
-    "E": "gadomancyawakened:void_element",
+    "L": {
+      "item": "thaumaturge:log_greatwood"
+    },
+    "R": {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    "T": {
+      "item": "thaumaturge:tube_buffer"
+    },
+    "E": {
+      "item": "gadomancyawakened:void_element"
+    },
     "C": {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "gadomancyawakened:aura_core",
       "components": {
         "gadomancyawakened:core_aspect": "thaumaturge:aqua"

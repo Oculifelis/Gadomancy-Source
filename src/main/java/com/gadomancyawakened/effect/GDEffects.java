@@ -43,7 +43,7 @@ public final class GDEffects {
     public static void register(IEventBus bus) {
         EFFECTS.register(bus);
         NeoForge.EVENT_BUS.addListener(GDEffects::onEnchantmentLevel);
-        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.block.BreakBlockEvent e) -> remember(e.getPlayer()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> remember(e.getPlayer()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockDropsEvent e) -> LUCKY.remove());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> remember(e.getSource().getEntity()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDropsEvent e) -> LUCKY.remove());
@@ -55,7 +55,7 @@ public final class GDEffects {
      */
     private static final ThreadLocal<LivingEntity> LUCKY = new ThreadLocal<>();
 
-    private static void remember(@org.jspecify.annotations.Nullable Entity e) {
+    private static void remember(@org.jetbrains.annotations.Nullable Entity e) {
         LUCKY.set(e instanceof LivingEntity l && l.hasEffect(MINING_LUCK) ? l : null);
     }
 
@@ -89,7 +89,10 @@ public final class GDEffects {
         }
 
         @Override
-        public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+        public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+            if (!(entity.level() instanceof ServerLevel level)) {
+                return true;
+            }
             AABB box = entity.getBoundingBox().inflate(4, 3, 4);
             for (Projectile p : level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() != entity)) {
                 Vec3 motion = p.getDeltaMovement();

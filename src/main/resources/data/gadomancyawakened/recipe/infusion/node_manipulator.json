@@ -22,20 +22,46 @@
       "amount": 14
     }
   ],
-  "catalyst": "thaumaturge:recharge_pedestal",
+  "catalyst": {
+    "item": "thaumaturge:recharge_pedestal"
+  },
   "components": [
-    "thaumaturge:node_stabilizer_advanced",
-    "thaumaturge:crystal_aer",
-    "thaumaturge:void_seed",
-    "thaumaturge:stone_ancient",
-    "thaumaturge:nitor_yellow",
-    "thaumaturge:primal_charm",
-    "thaumaturge:metal_thaumium",
-    "thaumaturge:crystal_ignis",
-    "thaumaturge:void_seed",
-    "thaumaturge:stone_ancient",
-    "thaumaturge:nitor_yellow",
-    "thaumaturge:primal_charm"
+    {
+      "item": "thaumaturge:node_stabilizer_advanced"
+    },
+    {
+      "item": "thaumaturge:crystal_aer"
+    },
+    {
+      "item": "thaumaturge:void_seed"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    },
+    {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:metal_thaumium"
+    },
+    {
+      "item": "thaumaturge:crystal_ignis"
+    },
+    {
+      "item": "thaumaturge:void_seed"
+    },
+    {
+      "item": "thaumaturge:stone_ancient"
+    },
+    {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    }
   ],
   "instability": 10,
   "research": {

@@ -12,17 +12,15 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Holds up to 8 Ordo, taken from a tube or container below. Every 15 ticks it steps its range towards the redstone
  * power it gets: growing costs 1 Ordo and then pauses for (16 - range) cycles, holding costs 1 Ordo a cycle, and
  * running dry or losing power shrinks it by one. Values as in Gadomancy 1.5.17.
  */
-public class BlockProtectorBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class BlockProtectorBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     public static final int CAPACITY = 8;
     private static final int SUCTION = 64;
 
@@ -140,11 +138,13 @@ public class BlockProtectorBlockEntity extends BlockEntity implements IEssentiaT
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        return face == Direction.DOWN && type.is(TTAspects.ORDO) ? Math.max(0, CAPACITY - ordo) : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (face != Direction.DOWN || !type.is(TTAspects.ORDO)) {
-            return 0;
-        }
-        int added = Math.min(amount, CAPACITY - ordo);
+        int added = Math.max(0, Math.min(amount, spaceFor(type, face)));
         ordo += added;
         if (added > 0) {
             setChanged();
@@ -168,15 +168,17 @@ public class BlockProtectorBlockEntity extends BlockEntity implements IEssentiaT
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        var input = com.gadomancyawakened.util.TagIO.in(tag, registries);
         ordo = input.getIntOr("ordo", 0);
         saturation = input.getIntOr("saturation", 0);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        var output = com.gadomancyawakened.util.TagIO.out(tag, registries);
         output.putInt("ordo", ordo);
         output.putInt("saturation", saturation);
     }

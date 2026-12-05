@@ -5,23 +5,21 @@ import com.gadomancyawakened.golem.GolemEvents;
 import com.gadomancyawakened.jar.JarEvents;
 import com.gadomancyawakened.jar.JarNetworks;
 import com.mojang.logging.LogUtils;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 
-/** Gadomancy (GTNH 1.5.17), ported from the Thaumcraft 4 addon to Thaumaturge (NeoForge 26.1.2). */
+/** Gadomancy (GTNH 1.5.17), ported from the Thaumcraft 4 addon to Thaumaturge (NeoForge 1.21.1). */
 @Mod(GadomancyAwakened.MODID)
 public final class GadomancyAwakened {
     public static final String MODID = "gadomancyawakened";
-    /** The mod id before the 2026-11-14 rename; see {@link LegacyIds}. */
-    public static final String LEGACY_MODID = "gadomancy";
     public static final Logger LOG = LogUtils.getLogger();
 
     public GadomancyAwakened(IEventBus modBus, Dist dist) {
-        LegacyIds.register(modBus);
         GDGolems.register(modBus); // first: its items join GDRegistry.ITEMS before that registers
+        com.gadomancyawakened.maze.GDMaze.register(modBus); // same: before GDRegistry
         GDRegistry.register(modBus);
         GDComponents.register(modBus);
         GDGolems.registerAccessories();
@@ -38,6 +36,9 @@ public final class GadomancyAwakened {
         modBus.addListener((net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry event) ->
                 event.dataPackRegistry(com.gadomancyawakened.aura.AuraEffect.REGISTRY_KEY, com.gadomancyawakened.aura.AuraEffect.CODEC,
                         com.gadomancyawakened.aura.AuraEffect.CODEC));
+        modBus.addListener((net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry event) ->
+                event.dataPackRegistry(com.gadomancyawakened.aura.AuraMix.REGISTRY_KEY, com.gadomancyawakened.aura.AuraMix.CODEC,
+                        com.gadomancyawakened.aura.AuraMix.CODEC));
         com.gadomancyawakened.aura.LightWards.register();
         SelfTest.register();
         com.gadomancyawakened.effect.GDEffects.register(modBus);
@@ -57,12 +58,8 @@ public final class GadomancyAwakened {
         }
     }
 
-    public static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(MODID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
     }
 
-    /** The same path under the old mod id. */
-    public static Identifier legacyId(String path) {
-        return Identifier.fromNamespaceAndPath(LEGACY_MODID, path);
-    }
 }

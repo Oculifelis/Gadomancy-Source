@@ -19,18 +19,28 @@
     }
   ],
   "key": {
-    "S": "thaumaturge:scribing_tools",
-    "T": "thaumaturge:thaumonomicon",
-    "B": "minecraft:book",
+    "S": {
+      "item": "thaumaturge:scribing_tools"
+    },
+    "T": {
+      "item": "thaumaturge:thaumonomicon"
+    },
+    "B": {
+      "item": "minecraft:book"
+    },
     "O": {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "gadomancyawakened:aura_core",
       "components": {
         "gadomancyawakened:core_aspect": "thaumaturge:ordo"
       }
     },
-    "M": "thaumaturge:brain_box",
-    "G": "thaumaturge:goggles_revealing"
+    "M": {
+      "item": "thaumaturge:brain_box"
+    },
+    "G": {
+      "item": "thaumaturge:goggles_revealing"
+    }
   },
   "pattern": [
     "STS",

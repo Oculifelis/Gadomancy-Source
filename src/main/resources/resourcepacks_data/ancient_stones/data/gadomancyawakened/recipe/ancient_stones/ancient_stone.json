@@ -11,8 +11,12 @@
     }
   ],
   "key": {
-    "S": "thaumaturge:stone_arcane",
-    "E": "thaumaturge:eldritch_eye"
+    "S": {
+      "item": "thaumaturge:stone_arcane"
+    },
+    "E": {
+      "item": "thaumaturge:eldritch_eye"
+    }
   },
   "pattern": [
     "SSS",

@@ -1,0 +1,61 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 18
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 18
+    },
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 28
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 30
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:node_transducer"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:crystal_ordo"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:crystal_perditio"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    }
+  ],
+  "instability": 7,
+  "research": {
+    "entry": "gadomancyawakened:node_manipulator"
+  },
+  "result": {
+    "id": "gadomancyawakened:randomization_lens"
+  }
+}

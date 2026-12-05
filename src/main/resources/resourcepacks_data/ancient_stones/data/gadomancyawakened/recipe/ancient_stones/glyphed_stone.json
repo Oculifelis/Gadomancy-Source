@@ -23,8 +23,12 @@
     }
   ],
   "key": {
-    "K": "thaumaturge:curio_ancient",
-    "G": "thaumaturge:eldritch_crust_glowing"
+    "K": {
+      "item": "thaumaturge:curio_ancient"
+    },
+    "G": {
+      "item": "thaumaturge:eldritch_crust_glowing"
+    }
   },
   "pattern": [
     "KKK",

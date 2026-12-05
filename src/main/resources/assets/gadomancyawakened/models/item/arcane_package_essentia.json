@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "gadomancyawakened:item/arcane_package_essentia"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "gadomancyawakened:disguised": 1
+      },
+      "model": "thaumaturge:item/loot_bag_common"
+    }
+  ]
 }

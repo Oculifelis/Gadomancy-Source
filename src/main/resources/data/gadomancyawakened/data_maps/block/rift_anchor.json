@@ -1,0 +1,44 @@
+{
+  "values": {
+    "thaumaturge:eldritch_obelisk": {
+      "cost": {
+        "thaumaturge:aer": 120,
+        "thaumaturge:terra": 120,
+        "thaumaturge:ignis": 120,
+        "thaumaturge:aqua": 120,
+        "thaumaturge:ordo": 120,
+        "thaumaturge:perditio": 120
+      }
+    },
+    "thaumaturge:eldritch_capstone": {
+      "cost": {
+        "thaumaturge:aer": 120,
+        "thaumaturge:terra": 120,
+        "thaumaturge:ignis": 120,
+        "thaumaturge:aqua": 120,
+        "thaumaturge:ordo": 120,
+        "thaumaturge:perditio": 120
+      }
+    },
+    "thaumaturge:eldritch_altar": {
+      "cost": {
+        "thaumaturge:aer": 120,
+        "thaumaturge:terra": 120,
+        "thaumaturge:ignis": 120,
+        "thaumaturge:aqua": 120,
+        "thaumaturge:ordo": 120,
+        "thaumaturge:perditio": 120
+      }
+    },
+    "thaumaturge:obsidian_totem_charged": {
+      "cost": {
+        "thaumaturge:aer": 120,
+        "thaumaturge:terra": 120,
+        "thaumaturge:ignis": 120,
+        "thaumaturge:aqua": 120,
+        "thaumaturge:ordo": 120,
+        "thaumaturge:perditio": 120
+      }
+    }
+  }
+}

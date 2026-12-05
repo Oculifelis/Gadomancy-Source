@@ -14,14 +14,28 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:amulet_mundane",
+  "catalyst": {
+    "item": "thaumaturge:amulet_mundane"
+  },
   "components": [
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:quicksilver",
-    "thaumaturge:amber",
-    "thaumaturge:ingot_thaumium",
-    "thaumaturge:quicksilver",
-    "thaumaturge:amber"
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:amber"
+    },
+    {
+      "item": "thaumaturge:ingot_thaumium"
+    },
+    {
+      "item": "thaumaturge:quicksilver"
+    },
+    {
+      "item": "thaumaturge:amber"
+    }
   ],
   "instability": 3,
   "research": {

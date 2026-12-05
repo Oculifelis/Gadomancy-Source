@@ -18,20 +18,46 @@
       "amount": 38
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "minecraft:glowstone_dust",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "minecraft:ghast_tear",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "minecraft:glowstone_dust",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:alumentum",
-    "minecraft:ghast_tear"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:ghast_tear"
+    }
   ],
   "instability": 5,
   "research": {

@@ -14,14 +14,28 @@
       "amount": 10
     }
   ],
-  "catalyst": "thaumaturge:amulet_mundane",
+  "catalyst": {
+    "item": "thaumaturge:amulet_mundane"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:nitor_yellow",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:nitor_yellow"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:nitor_yellow"
+    }
   ],
   "instability": 4,
   "research": {

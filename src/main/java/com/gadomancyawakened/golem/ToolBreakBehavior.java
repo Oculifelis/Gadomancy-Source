@@ -23,10 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.items.IItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Gadomancy's Break core as a seal: the golem mines the blocks in the seal's area with a real tool it carries, so the
@@ -173,22 +171,20 @@ public final class ToolBreakBehavior implements ISealBehavior {
     private static boolean fetchTool(ServerLevel level, ISealEntity seal, IGolemAPI golem, @Nullable ISealFilter filter) {
         BlockPos home = seal.pos().pos();
         Direction face = seal.pos().face();
-        ResourceHandler<ItemResource> chest = level.getCapability(Capabilities.Item.BLOCK, home, face);
+        IItemHandler chest = level.getCapability(Capabilities.ItemHandler.BLOCK, home, face);
         if (chest == null || golem.asEntity().distanceToSqr(home.getCenter()) > 32 * 32) {
             return false;
         }
-        for (int slot = 0; slot < chest.size(); slot++) {
-            ItemResource resource = chest.getResource(slot);
-            ItemStack candidate = resource.toStack(1);
-            if (resource.isEmpty() || !fitsTool(filter, candidate) || golem.hands().room(candidate) <= 0) {
+        for (int slot = 0; slot < chest.getSlots(); slot++) {
+            ItemStack inSlot = chest.getStackInSlot(slot);
+            ItemStack candidate = inSlot.copyWithCount(1);
+            if (inSlot.isEmpty() || !fitsTool(filter, candidate) || golem.hands().room(candidate) <= 0) {
                 continue;
             }
-            try (Transaction tx = Transaction.openRoot()) {
-                if (chest.extract(slot, resource, 1, tx) == 1) {
-                    tx.commit();
-                    golem.hands().hold(candidate);
-                    return true;
-                }
+            ItemStack taken = chest.extractItem(slot, 1, false);
+            if (!taken.isEmpty()) {
+                golem.hands().hold(taken);
+                return true;
             }
         }
         return false;

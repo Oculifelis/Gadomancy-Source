@@ -18,20 +18,46 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:fermented_spider_eye",
-    "minecraft:ender_pearl",
-    "thaumaturge:essentia_crystal",
-    "minecraft:sugar_cane",
-    "minecraft:pumpkin_seeds",
-    "thaumaturge:essentia_crystal",
-    "minecraft:fermented_spider_eye",
-    "minecraft:ender_pearl",
-    "thaumaturge:essentia_crystal",
-    "minecraft:sugar_cane",
-    "minecraft:pumpkin_seeds"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    },
+    {
+      "item": "minecraft:pumpkin_seeds"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:fermented_spider_eye"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:sugar_cane"
+    },
+    {
+      "item": "minecraft:pumpkin_seeds"
+    }
   ],
   "instability": 7,
   "research": {

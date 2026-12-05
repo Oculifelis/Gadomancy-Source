@@ -12,7 +12,7 @@
   ],
   "key": {
     "W": {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "minecraft:potion",
       "components": {
         "minecraft:potion_contents": {
@@ -20,11 +20,21 @@
         }
       }
     },
-    "N": "thaumaturge:nitor_yellow",
-    "P": "thaumaturge:tube",
-    "J": "thaumaturge:jar_normal",
-    "G": "thaumaturge:plank_greatwood",
-    "R": "minecraft:redstone"
+    "N": {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    "P": {
+      "item": "thaumaturge:tube"
+    },
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    },
+    "G": {
+      "item": "thaumaturge:plank_greatwood"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
   },
   "pattern": [
     "WNW",

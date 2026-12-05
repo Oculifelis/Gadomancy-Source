@@ -19,10 +19,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * One possible result of a Randomization Focus run, read from {@code data/<ns>/gadomancyawakened/node_outcome/*.json}:
+ * One possible result of a Node Manipulator run, read from {@code data/<ns>/gadomancyawakened/node_outcome/*.json}:
  * what it does, its weight, and whether it is good or bad for the node (a better-fed manipulator skips more bad
  * ones). Shipped files carry Gadomancy 1.5.17's weights. {@code switch_type} reads its own type weights.
  */
@@ -63,7 +63,7 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
 
     /** Applies the outcome; false when it could not affect this node (the caller rolls again). */
     public boolean apply(BlockEntityNode node, RandomSource r, List<Holder<IAspect>> primals) {
-        AspectList base = node.capacity();
+        AspectList base = node.getAspectsBase();
         AspectList now = node.getAspects();
         switch (action) {
             case BREAK_COMPOUNDS -> {
@@ -99,13 +99,12 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
                 return false;
             }
             case INCREASE_MODIFIER, DECREASE_MODIFIER -> {
-                int at = LADDER.indexOf(node.trait());
+                int at = LADDER.indexOf(node.getNodeModifier());
                 int next = at + (action == Action.INCREASE_MODIFIER ? 1 : -1);
                 if (next < 0 || next >= LADDER.size()) {
                     return false;
                 }
-                node.assignTrait(LADDER.get(next));
-                node.invalidateRefill();
+                node.setNodeModifier(LADDER.get(next));
                 return true;
             }
             case SWITCH_TYPE -> {
@@ -124,8 +123,7 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
                         if (type == NodeType.HUNGRY && GrowingNodes.isGrowing(node)) {
                             return false;
                         }
-                        node.reclassify(type);
-                        node.invalidateRefill();
+                        node.setNodeType(type);
                         return true;
                     }
                 }
@@ -158,9 +156,8 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
     }
 
     private static void set(BlockEntityNode node, AspectList base, AspectList now) {
-        node.applyNodeData(new com.leclowndu93150.thaumaturge.content.aura.node.NodeData(node.kind(),
-                java.util.Optional.ofNullable(node.trait()), now, base));
-        node.invalidateRefill();
+        node.applyNodeData(new com.leclowndu93150.thaumaturge.content.aura.node.NodeData(node.getNodeType(),
+                java.util.Optional.ofNullable(node.getNodeModifier()), now, base));
     }
 
     private static @Nullable Holder<IAspect> compoundOf(BlockEntityNode node, Holder<IAspect> a, Holder<IAspect> b) {

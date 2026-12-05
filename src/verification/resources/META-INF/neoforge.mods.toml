@@ -7,13 +7,3 @@ modId="gadomancyawakened_checks"
 version="1.0"
 displayName="Gadomancy Awakened development checks"
 authors="Oculifelis"
-
-[[dependencies.gadomancyawakened_checks]]
-modId="gadomancyawakened"
-type="required"
-versionRange="[0.7.5,)"
-ordering="AFTER"
-side="BOTH"
-
-[[mixins]]
-config="gadomancyawakened_checks.mixins.json"

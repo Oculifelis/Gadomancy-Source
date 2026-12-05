@@ -1,35 +1,35 @@
 package com.gadomancyawakened.jar;
 
 import com.gadomancyawakened.GDComponents;
+import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.content.essentia.jar.AbstractBlockEntityJar;
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaPull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A Thaumaturge jar with Gadomancy's extras: an optional remote network id (Remote Jar) and, for sticky jars, a mount
  * face. A sticky jar's "bottom" is the face it is stuck to, so tube faces are turned round to match, and it pulls from
- * whatever sits at its mouth instead of from above. Void sticky jars keep the void jar's overflow rules.
+ * whatever sits at its mouth instead of from above. Void sticky jars and voiding jar tiers keep the void jar's overflow rules; a
+ * jar_tier data map entry sets the capacity.
  */
 public class GDJarBlockEntity extends AbstractBlockEntityJar {
-    private static final int VOID_CAPACITY = 250;
     private static final int PULL_PERIOD = 5;
 
     private @Nullable UUID network;
@@ -62,6 +62,22 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     private JarKind kind() {
         BlockState state = getBlockState();
         return state.hasProperty(StickyJarBlock.KIND) ? state.getValue(StickyJarBlock.KIND) : JarKind.REMOTE;
+    }
+
+    private GDDataMaps.@Nullable JarTier tier() {
+        return getBlockState().getBlockHolder().getData(GDDataMaps.JAR_TIER);
+    }
+
+    /** Void jars, sticky or a tier marked voids, take everything that matches and lose what does not fit. */
+    private boolean voids() {
+        GDDataMaps.JarTier tier = tier();
+        return tier != null ? tier.voids() : kind() == JarKind.VOID;
+    }
+
+    @Override
+    public int capacity() {
+        GDDataMaps.JarTier tier = tier();
+        return tier != null ? tier.capacity() : super.capacity();
     }
 
     private Direction mount() {
@@ -99,24 +115,30 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
         if (source == null || !source.canOutputTo(from) || source.getEssentiaAmount(from) <= 0) {
             return;
         }
-        int suction = getSuctionAmount(mouth);
+        int suction = pull(mouth).strength();
         if (source.getSuctionAmount(from) >= suction || suction < source.getMinimumSuction()) {
             return;
         }
         Holder<IAspect> type = source.getEssentiaType(from);
-        if (type != null && accepts(type) && source.takeEssentia(type, 1, from) == 1) {
+        if (type != null && accepts(type) && (amount() == 0 || type.is(aspectKey()))
+                && (voids() || amount() < capacity()) && source.takeEssentia(type, 1, from) == 1) {
             fill(type, 1);
         }
     }
 
     @Override
     protected boolean shouldFillFromAbove() {
-        return mount() == Direction.DOWN && (kind() == JarKind.VOID || super.shouldFillFromAbove());
+        return mount() == Direction.DOWN && (voids() || super.shouldFillFromAbove());
+    }
+
+    @Override
+    protected int acceptable(ResourceKey<IAspect> key, int requested) {
+        return voids() && !refuses(key) ? requested : super.acceptable(key, requested);
     }
 
     @Override
     protected int doAddToContainer(ResourceKey<IAspect> key, int requested) {
-        if (kind() != JarKind.VOID) {
+        if (!voids()) {
             return super.doAddToContainer(key, requested);
         }
         // The void jar's rule: a matching or empty jar takes everything and voids what does not fit, sometimes leaking flux.
@@ -131,9 +153,10 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
         if (!key.equals(aspectKey()) && amount != 0) {
             return requested;
         }
-        int total = amount + requested;
-        super.doAddToContainer(key, Math.min(total, VOID_CAPACITY) - amount);
-        if (total > VOID_CAPACITY && level != null && !level.isClientSide() && level.getRandom().nextInt(250) == 0) {
+        long total = (long) amount + requested;
+        int cap = capacity();
+        super.doAddToContainer(key, Math.max(0, (int) Math.min(total, cap) - amount));
+        if (total > cap && level != null && !level.isClientSide() && level.getRandom().nextInt(250) == 0) {
             AuraHelper.addFlux(level, getBlockPos(), 1.0F);
         }
         return 0;
@@ -141,61 +164,52 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     public int storageInsertLimit(int requested) {
-        return kind() == JarKind.VOID ? requested : super.storageInsertLimit(requested);
+        return voids() ? requested : super.storageInsertLimit(requested);
     }
 
     @Override
-    public int fill(Holder<IAspect> type, int requested) {
-        if (kind() != JarKind.VOID) {
-            return super.fill(type, requested);
-        }
-        Optional<ResourceKey<IAspect>> key = type.unwrapKey();
-        return key.isEmpty() ? requested : requested - doAddToContainer(key.get(), requested);
+    public boolean connectsOn(Direction face) {
+        return super.connectsOn(local(face));
     }
 
     @Override
-    public boolean isConnectable(Direction face) {
-        return super.isConnectable(local(face));
+    public boolean receivesOn(Direction face) {
+        return super.receivesOn(local(face));
     }
 
     @Override
-    public boolean canInputFrom(Direction face) {
-        return super.canInputFrom(local(face));
+    public boolean releasesOn(Direction face) {
+        return super.releasesOn(local(face));
     }
 
     @Override
-    public boolean canOutputTo(Direction face) {
-        return super.canOutputTo(local(face));
+    public EssentiaPull pull(@Nullable Direction face) {
+        return super.pull(local(face));
     }
 
     @Override
-    public @Nullable Holder<IAspect> getSuctionType(@Nullable Direction face) {
-        return super.getSuctionType(local(face));
+    public int extract(Holder<IAspect> type, int requested, Direction face, boolean simulate) {
+        return super.extract(type, requested, local(face), simulate);
     }
 
     @Override
-    public int getSuctionAmount(@Nullable Direction face) {
-        return super.getSuctionAmount(local(face));
+    public int insert(Holder<IAspect> type, int requested, Direction face, boolean simulate) {
+        return super.insert(type, requested, local(face), simulate);
     }
 
     @Override
-    public int takeEssentia(Holder<IAspect> type, int requested, Direction face) {
-        return super.takeEssentia(type, requested, local(face));
+    public int roomFor(Holder<IAspect> type, Direction face) {
+        return super.roomFor(type, local(face));
     }
 
     @Override
-    public int addEssentia(Holder<IAspect> type, int requested, Direction face) {
-        return super.addEssentia(type, requested, local(face));
+    public @Nullable Holder<IAspect> heldAspect(@Nullable Direction face) {
+        return super.heldAspect(local(face));
     }
 
     @Override
-    public @Nullable Holder<IAspect> getEssentiaType(@Nullable Direction face) {
-        return super.getEssentiaType(local(face));
-    }
-
-    @Override
-    public int getEssentiaAmount(@Nullable Direction face) {
-        return super.getEssentiaAmount(local(face));
+    public int heldAmount(@Nullable Direction face) {
+        return super.heldAmount(local(face));
     }
 
     @Override
@@ -207,15 +221,17 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        network = input.read("network", UUIDUtil.CODEC).orElse(null);
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        network = tag.hasUUID("network") ? tag.getUUID("network") : null;
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        output.storeNullable("network", UUIDUtil.CODEC, network);
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (network != null) {
+            tag.putUUID("network", network);
+        }
     }
 
     @Override
@@ -227,7 +243,7 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     }
 
     @Override
-    protected void applyImplicitComponents(DataComponentGetter components) {
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput components) {
         super.applyImplicitComponents(components);
         network = components.get(GDComponents.JAR_NETWORK.get());
     }

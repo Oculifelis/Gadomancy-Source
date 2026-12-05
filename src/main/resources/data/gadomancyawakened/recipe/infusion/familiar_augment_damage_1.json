@@ -14,16 +14,34 @@
       "amount": 16
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:amber",
-    "thaumaturge:essentia_crystal",
-    "minecraft:gunpowder",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:amber",
-    "thaumaturge:essentia_crystal",
-    "minecraft:gunpowder"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:amber"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:amber"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:gunpowder"
+    }
   ],
   "instability": 6,
   "research": {

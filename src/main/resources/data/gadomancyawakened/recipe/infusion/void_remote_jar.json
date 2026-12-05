@@ -1,0 +1,51 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 12
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 8
+    }
+  ],
+  "catalyst": {
+    "item": "gadomancyawakened:thaumium_remote_jar"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:jar_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:jar_void"
+    }
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "gadomancyawakened:remote_jar_tiers"
+  },
+  "result": {
+    "id": "gadomancyawakened:void_remote_jar"
+  }
+}

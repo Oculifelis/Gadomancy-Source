@@ -1,0 +1,6 @@
+{
+  "parent": "thaumaturge:item/special_block_item_base",
+  "textures": {
+    "particle": "gadomancyawakened:block/void_remote_jar_side"
+  }
+}

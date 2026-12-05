@@ -10,19 +10,31 @@ base {
     archivesName = "${mod_id}-${minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 repositories {
+    mavenCentral()
     flatDir { dirs 'libs' }
+    maven {
+        name = 'Curios'
+        url = 'https://maven.theillusivec4.top/'
+        content { includeGroup 'top.theillusivec4.curios' }
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
-    // Local copies of the jars installed in the Simply NeoForged instance (not committed, see libs/README.md).
-    implementation files('libs/thaumaturge-26.1.2-NeoForge-1.1.0.jar')
+    // Local copies, not committed (see libs/README.md).
+    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.0.jar')
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}"
     // JEI is optional: compat/GDJeiPlugin only loads when JEI finds it.
-    compileOnly files('libs/jei-26.1.2-common-api-29.47.0.111.jar')
-    implementation files('libs/curios-neoforge-15.0.0+26.1.2.jar')
-    runtimeOnly files('libs/lithostitched-1.8.1-neoforge-26.1.jar')
+    compileOnly files('libs/jei-1.21.1-common-api-19.64.0.455.jar')
+    compileOnly 'org.jetbrains:annotations:24.1.0'
+    runtimeOnly "maven.modrinth:lithostitched:${lithostitched_version}"
 }
 
 neoForge {
@@ -41,6 +53,7 @@ neoForge {
             systemProperty 'gadomancyawakened.selftest', 'true'
         }
         configureEach {
+            jvmArgument '-XX:ActiveProcessorCount=4'
             systemProperty 'forge.logging.markers', ''
             logLevel = org.slf4j.event.Level.INFO
         }
@@ -76,7 +89,7 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-// Development checks have their own mod and output; the ordinary jar contains main only.
+// Dedicated development checks run in a disposable world and are excluded from the release jar.
 sourceSets {
     verification {
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
@@ -84,33 +97,25 @@ sourceSets {
     }
 }
 neoForge.addModdingDependenciesTo(sourceSets.verification)
-def checkedMod = neoForge.mods.getByName(mod_id)
+def mainMod = neoForge.mods.getByName(mod_id)
 def checksMod = neoForge.mods.create('gadomancyawakened_checks') {
     sourceSet sourceSets.verification
 }
 neoForge.runs {
-    client {
-        loadedMods = [checkedMod]
-    }
-    server {
-        loadedMods = [checkedMod]
-    }
+    client { loadedMods = [mainMod] }
+    server { loadedMods = [mainMod] }
     gameTestServer {
         type = 'gameTestServer'
         gameDirectory = project.file('run/verification-gametest')
-        loadedMods = [checkedMod, checksMod]
+        loadedMods = [mainMod, checksMod]
         systemProperty 'neoforge.enabledGameTestNamespaces', 'gadomancyawakened_checks'
         systemProperty 'gadomancyawakened.selftest', 'true'
-        jvmArgument '-Xmx4G'
-        jvmArgument '-XX:ActiveProcessorCount=4'
     }
-    verificationClient {
-        client()
-        gameDirectory = project.file('run/verification-client')
-        loadedMods = [checkedMod, checksMod]
-        systemProperty 'oculifelis.checks.client', 'gadomancyawakened'
-        systemProperty 'oculifelis.checks.expectedDirectory', project.file('run/verification-client').absolutePath
-        jvmArgument '-Xmx6G'
-        jvmArgument '-XX:ActiveProcessorCount=6'
-    }
+}
+
+// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
+afterEvaluate {
+    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
+    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
+    if (releaseJar != null) releaseJar.archiveFileName.set("${project.mod_id}-${project.minecraft_version}-${releaseVersion}.jar")
 }

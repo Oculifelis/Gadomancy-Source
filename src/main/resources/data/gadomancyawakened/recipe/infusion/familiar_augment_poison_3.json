@@ -18,24 +18,58 @@
       "amount": 36
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:nether_wart",
-    "minecraft:rotten_flesh",
-    "minecraft:nether_wart",
-    "minecraft:spider_eye",
-    "minecraft:nether_wart",
-    "minecraft:nether_star",
-    "minecraft:nether_wart",
-    "thaumaturge:essentia_crystal",
-    "minecraft:nether_wart",
-    "minecraft:rotten_flesh",
-    "minecraft:nether_wart",
-    "minecraft:spider_eye",
-    "minecraft:nether_wart",
-    "minecraft:nether_star",
-    "minecraft:nether_wart"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:nether_wart"
+    }
   ],
   "instability": 9,
   "research": {

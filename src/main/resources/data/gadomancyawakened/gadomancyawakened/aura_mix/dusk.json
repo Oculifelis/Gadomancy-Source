@@ -1,0 +1,16 @@
+{
+  "first": "thaumaturge:lux",
+  "second": "thaumaturge:tenebrae",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:invisibility",
+      "amplifier": 0,
+      "add": 8,
+      "cap": 1200,
+      "targets": "players"
+    }
+  ]
+}

@@ -15,18 +15,28 @@
     }
   ],
   "key": {
-    "P": "thaumaturge:plank_greatwood",
-    "S": "minecraft:piston",
-    "G": "thaumaturge:warded_glass",
+    "P": {
+      "item": "thaumaturge:plank_greatwood"
+    },
+    "S": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "item": "thaumaturge:warded_glass"
+    },
     "C": {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "gadomancyawakened:aura_core",
       "components": {
         "gadomancyawakened:core_aspect": "thaumaturge:aer"
       }
     },
-    "J": "thaumaturge:jar_normal",
-    "T": "thaumaturge:arcane_workbench"
+    "J": {
+      "item": "thaumaturge:jar_normal"
+    },
+    "T": {
+      "item": "thaumaturge:arcane_workbench"
+    }
   },
   "pattern": [
     "PSP",

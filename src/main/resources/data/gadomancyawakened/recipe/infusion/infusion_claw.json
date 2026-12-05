@@ -22,18 +22,40 @@
       "amount": 12
     }
   ],
-  "catalyst": "thaumaturge:recharge_pedestal",
+  "catalyst": {
+    "item": "thaumaturge:recharge_pedestal"
+  },
   "components": [
-    "thaumaturge:primal_charm",
-    "thaumaturge:stone_arcane_brick",
-    "thaumaturge:mind_clockwork",
-    "thaumaturge:ingot_void",
-    "thaumaturge:stone_arcane_brick",
-    "thaumaturge:primal_charm",
-    "thaumaturge:stone_arcane_brick",
-    "thaumaturge:brain",
-    "thaumaturge:ingot_void",
-    "thaumaturge:stone_arcane_brick"
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:stone_arcane_brick"
+    },
+    {
+      "item": "thaumaturge:mind_clockwork"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:stone_arcane_brick"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:stone_arcane_brick"
+    },
+    {
+      "item": "thaumaturge:brain"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:stone_arcane_brick"
+    }
   ],
   "instability": 10,
   "research": {

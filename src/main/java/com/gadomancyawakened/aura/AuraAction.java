@@ -12,7 +12,7 @@ import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
@@ -22,12 +22,12 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -85,7 +85,7 @@ public interface AuraAction {
             return switch (this) {
                 case LIVING -> true;
                 case PLAYERS -> e instanceof Player;
-                case UNDEAD -> e.typeHolder().is(EntityTypeTags.UNDEAD);
+                case UNDEAD -> e.getType().is(EntityTypeTags.UNDEAD);
             };
         }
 
@@ -197,9 +197,9 @@ public interface AuraAction {
             }
             BlockPos column = centre.offset(r.nextInt(range) - r.nextInt(range), 0, r.nextInt(range) - r.nextInt(range));
             BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
-            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+            LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
             if (bolt != null) {
-                bolt.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
+                bolt.moveTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5);
                 level.addFreshEntity(bolt);
             }
         }
@@ -272,7 +272,7 @@ public interface AuraAction {
             if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir() || !level.getBlockState(p.below()).isSolid()) {
                 return;
             }
-            Entity e = entities.get(r.nextInt(entities.size())).spawn(level, p, EntitySpawnReason.MOB_SUMMONED);
+            Entity e = entities.get(r.nextInt(entities.size())).spawn(level, p, MobSpawnType.MOB_SUMMONED);
             if (e instanceof Mob mob && invisible) {
                 mob.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 20 * 60 * 60 * 24 * 365, 1));
             }
@@ -312,7 +312,7 @@ public interface AuraAction {
                 ItemStack wand = p.getMainHandItem();
                 if (wand.getItem() instanceof ItemWand) {
                     for (var aspect : com.gadomancyawakened.node.NodeManipulatorBlockEntity.PRIMALS) {
-                        WandVisHelper.topUpCentivis(wand, aspect, amount, false);
+                        WandVisHelper.addRealVis(wand, aspect, amount, true);
                     }
                 }
             }
@@ -320,10 +320,10 @@ public interface AuraAction {
     }
 
     /** Players nearby now and then gain a point of observation in a research category (Cognitio). */
-    record Knowledge(float chance, Identifier category) implements AuraAction {
+    record Knowledge(float chance, ResourceLocation category) implements AuraAction {
         static final MapCodec<Knowledge> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.floatRange(0, 1).fieldOf("chance").forGetter(Knowledge::chance),
-                Identifier.CODEC.fieldOf("category").forGetter(Knowledge::category)).apply(i, Knowledge::new));
+                ResourceLocation.CODEC.fieldOf("category").forGetter(Knowledge::category)).apply(i, Knowledge::new));
 
         @Override
         public Kind kind() {

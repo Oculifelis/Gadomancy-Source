@@ -25,9 +25,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Infusion Claw. Holds a wand; on a rising redstone edge, if an infusion matrix sits right below and the wand holds at
@@ -101,7 +99,7 @@ public class InfusionClawBlockEntity extends BlockEntity {
             return false;
         }
         for (ResourceKey<IAspect> a : PRIMALS) {
-            if (WandVisHelper.storedIn(wand, a) < MIN_VIS) {
+            if (WandVisHelper.getVis(wand, a) < MIN_VIS) {
                 return false;
             }
         }
@@ -115,7 +113,10 @@ public class InfusionClawBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.6F, 0.6F);
             setChanged();
         }
-        powered = now;
+        if (powered != now) {
+            powered = now;
+            setChanged();
+        }
     }
 
     public int signal() {
@@ -157,17 +158,17 @@ public class InfusionClawBlockEntity extends BlockEntity {
         if (!(wand.getItem() instanceof ItemWand)) {
             return;
         }
-        int max = WandVisHelper.capacityOf(wand);
+        int max = WandVisHelper.getMaxVis(wand);
         boolean changed = false;
         for (ResourceKey<IAspect> a : PRIMALS) {
-            int room = Math.min(100, max - WandVisHelper.storedIn(wand, a));
+            int room = Math.min(100, max - WandVisHelper.getVis(wand, a));
             if (room <= 0) {
                 continue;
             }
             float drawn = AuraHelper.drainVis(level, worldPosition, room / 100.0F, false);
             int add = (int) (drawn * 100);
             if (add > 0) {
-                WandVisHelper.topUpCentivis(wand, a, add, false);
+                WandVisHelper.addRealVis(wand, a, add, true);
                 changed = true;
             }
         }
@@ -176,7 +177,7 @@ public class InfusionClawBlockEntity extends BlockEntity {
         }
     }
 
-    @Override
+    /** Drops what the block holds when it is broken; called from the block's onRemove. */
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level != null && !wand.isEmpty()) {
             net.minecraft.world.Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, wand);
@@ -185,8 +186,9 @@ public class InfusionClawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        var input = com.gadomancyawakened.util.TagIO.in(tag, registries);
         wand = input.read("wand", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         owner = input.read("owner", UUIDUtil.CODEC).orElse(null);
         locked = input.getBooleanOr("locked", false);
@@ -195,8 +197,9 @@ public class InfusionClawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        var output = com.gadomancyawakened.util.TagIO.out(tag, registries);
         if (!wand.isEmpty()) {
             output.store("wand", ItemStack.OPTIONAL_CODEC, wand);
         }

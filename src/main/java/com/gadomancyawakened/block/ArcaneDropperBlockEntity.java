@@ -12,11 +12,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.transfer.ResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
-import org.jspecify.annotations.Nullable;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Arcane Dropper: the dropped items in the 3x3x3 area two blocks in front of it act as its inventory. Pipes, hoppers
@@ -32,7 +30,7 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
 
     private final Slots handler = new Slots();
 
-    private final class Slots extends ItemStacksResourceHandler {
+    private final class Slots extends ItemStackHandler {
         Slots() {
             super(SLOTS);
         }
@@ -41,32 +39,30 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
             return stacks.get(index);
         }
 
-        @Override
-        public ItemResource getResource(int index) {
-            refresh(index);
-            return super.getResource(index);
+        void setQuietly(int index, ItemStack stack) {
+            stacks.set(index, stack);
         }
 
         @Override
-        public long getAmountAsLong(int index) {
+        public ItemStack getStackInSlot(int index) {
             refresh(index);
-            return super.getAmountAsLong(index);
+            return super.getStackInSlot(index);
         }
 
         @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+        public ItemStack insertItem(int index, ItemStack stack, boolean simulate) {
             refresh(index);
-            return super.insert(index, resource, amount, transaction);
+            return super.insertItem(index, stack, simulate);
         }
 
         @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
+        public ItemStack extractItem(int index, int amount, boolean simulate) {
             refresh(index);
-            return super.extract(index, resource, amount, transaction);
+            return super.extractItem(index, amount, simulate);
         }
 
         @Override
-        protected void onContentsChanged(int index, ItemStack previousContents) {
+        protected void onContentsChanged(int index) {
             applyToWorld(index, stacks.get(index));
         }
     }
@@ -75,7 +71,7 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
         super(GDRegistry.ARCANE_DROPPER_BE.get(), pos, state);
     }
 
-    public ResourceHandler<ItemResource> handler() {
+    public IItemHandler handler() {
         return handler;
     }
 
@@ -108,7 +104,7 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
     }
 
     private void setSlot(int index, ItemStack stack) {
-        handler.set(index, stack.isEmpty() ? ItemResource.EMPTY : ItemResource.of(stack), stack.getCount());
+        handler.setQuietly(index, stack.copy());
     }
 
     /** A committed change to a slot: shrink, grow or remove its item entity, or drop a new one out of the face. */

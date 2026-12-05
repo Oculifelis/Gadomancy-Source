@@ -4,8 +4,6 @@ import com.gadomancyawakened.machine.ArcanePackagerBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 
@@ -40,7 +38,7 @@ final class SelfTest {
         be.selfTestSet(c, ticks, settings, fabrico, powered);
         CompoundTag tag = be.saveWithoutMetadata(registries);
         ArcanePackagerBlockEntity loaded = packager();
-        loaded.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, tag));
+        loaded.loadWithComponents(tag, registries);
         check(name, loaded.cycle() == c && be.snapshot().equals(loaded.snapshot()), loaded.snapshot());
     }
 
@@ -57,6 +55,17 @@ final class SelfTest {
         }
     }
 
+    /** The shipped lens and rift anchor data maps load: the Randomization Lens is a lens, the eldritch obelisk an anchor. */
+    private static void lensAndAnchor() {
+        var lens = GDDataMaps.lens(new net.minecraft.world.item.ItemStack(GDRegistry.RANDOMIZATION_LENS.get()));
+        check("manipulator_lens_loaded", lens.isPresent() && lens.get().minStore() == 70 && lens.get().workTicks() == 300,
+                String.valueOf(lens));
+        check("rift_key_not_a_lens", GDDataMaps.lens(new net.minecraft.world.item.ItemStack(GDRegistry.RIFT_KEY.get())).isEmpty(), "");
+        var anchor = com.leclowndu93150.thaumaturge.registry.TTBlocks.ELDRITCH_OBELISK.get().defaultBlockState().getBlockHolder()
+                .getData(GDDataMaps.RIFT_ANCHOR);
+        check("rift_anchor_loaded", anchor != null && anchor.cost().size() == 6, String.valueOf(anchor));
+    }
+
     private static void run(HolderLookup.Provider registries) {
         try {
             roundTrip(registries, "packager_roundtrip_idle", ArcanePackagerBlockEntity.Cycle.IDLE, 0, 0, 0, false);
@@ -69,6 +78,7 @@ final class SelfTest {
             check("packager_menu_write_ignored", before.equals(be.snapshot()) && be.cycle() == ArcanePackagerBlockEntity.Cycle.IDLE,
                     be.snapshot());
             formCost();
+            lensAndAnchor();
         } catch (Exception ex) {
             GadomancyAwakened.LOG.error("SELFTEST FAIL crashed", ex);
         }

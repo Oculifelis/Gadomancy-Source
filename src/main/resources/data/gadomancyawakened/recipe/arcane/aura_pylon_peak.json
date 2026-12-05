@@ -15,16 +15,22 @@
     }
   ],
   "key": {
-    "N": "thaumaturge:nitor_yellow",
-    "A": "thaumaturge:alumentum",
+    "N": {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    "A": {
+      "item": "thaumaturge:alumentum"
+    },
     "C": {
-      "neoforge:ingredient_type": "neoforge:components",
+      "type": "neoforge:components",
       "items": "gadomancyawakened:aura_core",
       "components": {
         "gadomancyawakened:core_aspect": "thaumaturge:ignis"
       }
     },
-    "P": "gadomancyawakened:aura_pylon"
+    "P": {
+      "item": "gadomancyawakened:aura_pylon"
+    }
   },
   "pattern": [
     " N ",

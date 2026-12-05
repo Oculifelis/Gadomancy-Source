@@ -18,16 +18,34 @@
       "amount": 10
     }
   ],
-  "catalyst": "thaumaturge:void_seed",
+  "catalyst": {
+    "item": "thaumaturge:void_seed"
+  },
   "components": [
-    "thaumaturge:alumentum",
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:alumentum",
-    "thaumaturge:ingot_void",
-    "thaumaturge:ingot_void",
-    "thaumaturge:salis_mundus"
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:ingot_void"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
   ],
   "instability": 6,
   "research": {

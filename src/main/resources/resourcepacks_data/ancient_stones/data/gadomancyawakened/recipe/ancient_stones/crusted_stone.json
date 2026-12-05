@@ -15,9 +15,15 @@
     }
   ],
   "key": {
-    "G": "thaumaturge:salis_mundus",
-    "C": "minecraft:mossy_cobblestone",
-    "S": "thaumaturge:crystal_perditio"
+    "G": {
+      "item": "thaumaturge:salis_mundus"
+    },
+    "C": {
+      "item": "minecraft:mossy_cobblestone"
+    },
+    "S": {
+      "item": "thaumaturge:crystal_perditio"
+    }
   },
   "pattern": [
     "GCG",

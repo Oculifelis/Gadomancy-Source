@@ -4,11 +4,12 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.content.essentia.jar.AbstractBlockEntityJar;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.neoforge.common.NeoForge;
@@ -17,8 +18,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
  * Remote jar networks, as in the original: linked jars re-register themselves while loaded, and every 3 server ticks
- * each network moves one essentia from its fullest jar to its emptiest (when the emptiest can take that aspect and they
- * differ by more than one). Jars therefore even out at about 6.7 essentia a second per network, across any distance or
+ * each network moves one essentia between compatible jars with the largest difference in stored amount, when that
+ * difference exceeds one. Jars therefore even out at about 6.7 essentia a second per network, across any distance or
  * dimension, while their chunks are loaded. The network map is not saved: the jars themselves carry their network id.
  */
 public final class JarNetworks {
@@ -64,25 +65,41 @@ public final class JarNetworks {
     }
 
     private static void equalise(Set<AbstractBlockEntityJar> jars) {
-        AbstractBlockEntityJar low = null;
-        AbstractBlockEntityJar high = null;
+        if (jars.size() < 2) return;
+        Map<ResourceKey<IAspect>, AbstractBlockEntityJar> fullest = new LinkedHashMap<>();
+        Map<ResourceKey<IAspect>, AbstractBlockEntityJar> emptiest = new HashMap<>();
+        AbstractBlockEntityJar unfilteredEmpty = null;
         for (AbstractBlockEntityJar jar : jars) {
-            if (low == null || jar.amount() < low.amount()) {
-                low = jar;
+            ResourceKey<IAspect> aspect = jar.aspectKey();
+            if (jar.amount() > 0 && aspect != null) {
+                fullest.merge(aspect, jar, (a, b) -> a.amount() >= b.amount() ? a : b);
             }
-            if (high == null || jar.amount() > high.amount()) {
-                high = jar;
+            if (jar.amount() >= jar.capacity()) continue;
+            ResourceKey<IAspect> filter = jar.aspectFilterKey();
+            if (jar.amount() > 0 && filter != null && !filter.equals(aspect)) continue;
+            ResourceKey<IAspect> accepts = jar.amount() > 0 ? aspect : filter;
+            if (accepts == null) unfilteredEmpty = jar;
+            else emptiest.merge(accepts, jar, (a, b) -> a.amount() <= b.amount() ? a : b);
+        }
+        AbstractBlockEntityJar source = null;
+        AbstractBlockEntityJar target = null;
+        int largestGap = 1;
+        for (var entry : fullest.entrySet()) {
+            var low = emptiest.get(entry.getKey());
+            if (unfilteredEmpty != null && (low == null || low.amount() > 0)) low = unfilteredEmpty;
+            if (low == null) continue;
+            int gap = entry.getValue().amount() - low.amount();
+            if (gap > largestGap) {
+                source = entry.getValue();
+                target = low;
+                largestGap = gap;
             }
         }
-        if (low == null || low == high || low.amount() + 1 >= high.amount()) {
-            return;
-        }
-        Holder<IAspect> aspect = high.getEssentiaType(Direction.UP);
-        if (aspect == null || !low.accepts(aspect)) {
-            return;
-        }
-        if (high.takeEssentia(aspect, 1, Direction.UP) == 1 && low.fill(aspect, 1) < 1) {
-            high.fill(aspect, 1); // the low jar refused after all: put it back
+        if (source == null) return;
+        Holder<IAspect> aspect = source.heldAspect(null);
+        // Network transfers are internal, including wall-mounted jars. fill returns the refused remainder.
+        if (aspect != null && source.drain(aspect, 1) && target.fill(aspect, 1) != 0) {
+            source.fill(aspect, 1);
         }
     }
 }

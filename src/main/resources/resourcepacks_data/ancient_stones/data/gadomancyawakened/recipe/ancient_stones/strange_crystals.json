@@ -27,10 +27,18 @@
     }
   ],
   "key": {
-    "C": "thaumaturge:crystal_vitium",
-    "G": "thaumaturge:eldritch_crust_glowing",
-    "S": "thaumaturge:eldritch_crust",
-    "P": "thaumaturge:primal_charm"
+    "C": {
+      "item": "thaumaturge:crystal_vitium"
+    },
+    "G": {
+      "item": "thaumaturge:eldritch_crust_glowing"
+    },
+    "S": {
+      "item": "thaumaturge:eldritch_crust"
+    },
+    "P": {
+      "item": "thaumaturge:primal_charm"
+    }
   },
   "pattern": [
     " C ",

@@ -1,0 +1,52 @@
+{
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.pylon_upgrades.title",
+  "parents": [
+    "gadomancyawakened:aura_pylon"
+  ],
+  "column": 3,
+  "row": 2,
+  "icons": [
+    "gadomancyawakened:reach_lens"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.pylon_upgrades.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.pylon_upgrades.stage_1",
+      "recipes": [
+        "gadomancyawakened:arcane/reach_lens",
+        "gadomancyawakened:arcane/quickening_coil",
+        "gadomancyawakened:arcane/thrift_band"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

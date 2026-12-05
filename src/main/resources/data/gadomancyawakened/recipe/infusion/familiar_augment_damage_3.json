@@ -18,24 +18,58 @@
       "amount": 38
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:blaze_powder",
-    "thaumaturge:void_sword",
-    "minecraft:blaze_powder",
-    "minecraft:nether_star",
-    "minecraft:blaze_powder",
-    "thaumaturge:alumentum",
-    "minecraft:blaze_powder",
-    "thaumaturge:essentia_crystal",
-    "minecraft:blaze_powder",
-    "thaumaturge:void_sword",
-    "minecraft:blaze_powder",
-    "minecraft:nether_star",
-    "minecraft:blaze_powder",
-    "thaumaturge:alumentum",
-    "minecraft:blaze_powder"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:void_sword"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:void_sword"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:alumentum"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
   ],
   "instability": 10,
   "research": {

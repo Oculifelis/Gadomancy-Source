@@ -62,7 +62,7 @@ public final class Protectors {
 
     private static void onTeleport(EntityTeleportEvent.EnderEntity event) {
         LivingEntity mob = event.getEntityLiving();
-        if (!(mob instanceof Player) && !mob.typeHolder().is(Tags.EntityTypes.BOSSES) && protects(mob.level(), mob.getBoundingBox())) {
+        if (!(mob instanceof Player) && !mob.getType().is(Tags.EntityTypes.BOSSES) && protects(mob.level(), mob.getBoundingBox())) {
             event.setCanceled(true);
         }
     }

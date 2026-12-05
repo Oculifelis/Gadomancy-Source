@@ -74,19 +74,22 @@ public final class AuraCoreRitual {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onUse);
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onTick);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
+            if (event.getLevel() instanceof ServerLevel level) RUNNING.removeIf(r -> r.level == level);
+        });
     }
 
     private static void onUse(PlayerInteractEvent.RightClickBlock event) {
         ItemStack wand = event.getItemStack();
         Level level = event.getLevel();
         BlockState state = level.getBlockState(event.getPos());
-        GDDataMaps.CoreSource source = state.typeHolder().getData(GDDataMaps.AURA_CORE_SOURCE);
+        GDDataMaps.CoreSource source = state.getBlockHolder().getData(GDDataMaps.AURA_CORE_SOURCE);
         if (source == null || !(wand.getItem() instanceof ItemWand)) {
             return;
         }
         List<ItemEntity> cores = level.getEntitiesOfClass(ItemEntity.class, new AABB(event.getPos()).inflate(10),
                 e -> e.getItem().is(GDRegistry.AURA_CORE.get()) && !e.getItem().has(GDComponents.CORE_ASPECT.get())
-                        && RUNNING.stream().noneMatch(r -> r.core == e));
+                        && (level.isClientSide() || RUNNING.stream().noneMatch(r -> r.core == e)));
         if (cores.isEmpty()) {
             return;
         }
@@ -95,15 +98,16 @@ public final class AuraCoreRitual {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (!WandVisHelper.payCosts(wand, event.getEntity(), source.cost(), false, false)) {
+        if (!WandVisHelper.payCosts(wand, event.getEntity(), source.cost(), true, false)) {
             return;
         }
         BlockPos at = event.getPos();
         level.destroyBlock(at, false);
-        level.explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 1.5F, Level.ExplosionInteraction.NONE);
         ItemEntity core = cores.get(0);
-        core.setUnlimitedLifetime();
-        core.setNeverPickUp();
+        // The explosion excludes its source, so a core resting beside the cluster survives the ritual.
+        level.explode(core, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 1.5F, Level.ExplosionInteraction.NONE);
+        core.setExtendedLifetime();
+        core.setPickUpDelay(2);
         Map<Holder<IAspect>, Integer> start = new HashMap<>();
         source.weights().forEach((k, v) -> start.put(server.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY).getOrThrow(k), v));
         RUNNING.add(new Ritual(server, core, start));
@@ -116,6 +120,8 @@ public final class AuraCoreRitual {
                 it.remove();
                 continue;
             }
+            // An interrupted ritual leaves a recoverable core even if the chunk was saved mid-ritual.
+            r.core.setPickUpDelay(2);
             r.age++;
             if (r.age % 5 == 0) {
                 r.level.sendParticles(ParticleTypes.ENCHANT, r.core.getX(), r.core.getY() + 0.5, r.core.getZ(), 6, 0.6, 0.6, 0.6, 0.4);

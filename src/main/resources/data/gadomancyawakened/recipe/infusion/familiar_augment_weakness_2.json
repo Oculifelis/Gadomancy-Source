@@ -22,16 +22,34 @@
       "amount": 14
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:rotten_flesh",
-    "minecraft:wither_skeleton_skull",
-    "minecraft:rotten_flesh",
-    "thaumaturge:essentia_crystal",
-    "minecraft:rotten_flesh",
-    "minecraft:wither_skeleton_skull",
-    "minecraft:rotten_flesh"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    }
   ],
   "instability": 8,
   "research": {

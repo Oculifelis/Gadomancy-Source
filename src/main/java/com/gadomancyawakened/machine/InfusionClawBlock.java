@@ -8,6 +8,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -19,9 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Infusion Claw block. Use a wand on it to hand it the wand, an empty hand to take the wand back, and sneak with an
@@ -52,13 +52,13 @@ public class InfusionClawBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
         if (!(stack.getItem() instanceof ItemWand) || !(level.getBlockEntity(pos) instanceof InfusionClawBlockEntity claw)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!claw.wand().isEmpty()) {
-            return InteractionResult.PASS;
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             if (claw.owner() == null) {
@@ -67,7 +67,7 @@ public class InfusionClawBlock extends BaseEntityBlock {
             claw.setWand(stack.copyWithCount(1));
             stack.consume(1, player);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
@@ -80,7 +80,7 @@ public class InfusionClawBlock extends BaseEntityBlock {
         }
         if (player.isShiftKeyDown()) {
             boolean locked = claw.toggleLock();
-            player.sendOverlayMessage(Component.translatable(locked ? "gadomancyawakened.claw.locked" : "gadomancyawakened.claw.unlocked"));
+            player.displayClientMessage(Component.translatable(locked ? "gadomancyawakened.claw.locked" : "gadomancyawakened.claw.unlocked"), true);
         } else if (!claw.wand().isEmpty() && claw.canRemoveWand()) {
             player.getInventory().placeItemBackInInventory(claw.wand());
             claw.setWand(ItemStack.EMPTY);
@@ -89,7 +89,7 @@ public class InfusionClawBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean moved) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean moved) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof InfusionClawBlockEntity claw) {
             claw.redstone(level.hasNeighborSignal(pos));
         }
@@ -101,8 +101,16 @@ public class InfusionClawBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockEntity(pos) instanceof InfusionClawBlockEntity claw ? claw.signal() : 0;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof InfusionClawBlockEntity be) {
+            be.preRemoveSideEffects(pos, state);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

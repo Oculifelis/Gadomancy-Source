@@ -1,0 +1,12 @@
+{
+  "first": "thaumaturge:aer",
+  "second": "thaumaturge:potentia",
+  "distance": 8,
+  "interval": 20,
+  "actions": [
+    {
+      "type": "lightning",
+      "chance": 0.04
+    }
+  ]
+}

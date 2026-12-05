@@ -8,7 +8,7 @@
   "column": 5,
   "row": 1,
   "icons": [
-    "gadomancyawakened:portal_focus"
+    "gadomancyawakened:rift_key"
   ],
   "stages": [
     {
@@ -29,7 +29,7 @@
     {
       "text": "research.gadomancyawakened.portal_creator.stage_1",
       "recipes": [
-        "gadomancyawakened:infusion/portal_focus"
+        "gadomancyawakened:infusion/rift_key"
       ]
     }
   ],

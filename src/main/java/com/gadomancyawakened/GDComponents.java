@@ -22,11 +22,15 @@ public final class GDComponents {
 
     /** Marks a jar item as sticky: it can be placed on walls and ceilings. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> STICKY = COMPONENTS.registerComponentType("sticky",
-            b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+            b -> b.persistent(Unit.CODEC).networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(Unit.INSTANCE)));
 
     /** An arcane package that shows as a plain package, hiding what is inside. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DISGUISED = COMPONENTS.registerComponentType("disguised",
-            b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+            b -> b.persistent(Unit.CODEC).networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(Unit.INSTANCE)));
+
+    /** A helmet fitted with the Keeper's Lens: shows pylon reach and node drain. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> KEEPER_LENS = COMPONENTS.registerComponentType("keeper_lens",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(net.minecraft.network.codec.StreamCodec.unit(Unit.INSTANCE)));
 
     /** The primal an aura core was attuned to; absent on a blank core. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<IAspect>>> CORE_ASPECT = COMPONENTS.registerComponentType("core_aspect",
@@ -42,10 +46,15 @@ public final class GDComponents {
             COMPONENTS.registerComponentType("augment", b -> b.persistent(com.gadomancyawakened.familiar.AugmentRune.Rune.CODEC)
                     .networkSynchronized(com.gadomancyawakened.familiar.AugmentRune.Rune.STREAM_CODEC));
 
-    /** A disguised armour piece's own equippable, kept so a water bottle can wash the disguise off. */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.equipment.Equippable>> DISGUISE =
-            COMPONENTS.registerComponentType("disguise", b -> b.persistent(net.minecraft.world.item.equipment.Equippable.CODEC)
-                    .networkSynchronized(net.minecraft.world.item.equipment.Equippable.STREAM_CODEC));
+    /** The armour piece a disguised piece is drawn as; air draws nothing. A water bottle washes the disguise off. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.Item>> DISGUISE =
+            COMPONENTS.registerComponentType("disguise", b -> b.persistent(net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec())
+                    .networkSynchronized(ByteBufCodecs.registry(Registries.ITEM)));
+
+    /** What an essentia package holds: one aspect, up to 64. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gadomancyawakened.machine.EssentiaPackageItem.Packed>> PACKED_ESSENTIA =
+            COMPONENTS.registerComponentType("packed_essentia", b -> b.persistent(com.gadomancyawakened.machine.EssentiaPackageItem.Packed.CODEC)
+                    .networkSynchronized(com.gadomancyawakened.machine.EssentiaPackageItem.Packed.STREAM_CODEC));
 
     private GDComponents() {
     }

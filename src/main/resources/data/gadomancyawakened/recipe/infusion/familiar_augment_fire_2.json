@@ -14,20 +14,46 @@
       "amount": 18
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:redstone",
-    "minecraft:coal_block",
-    "thaumaturge:essentia_crystal",
-    "minecraft:magma_cream",
-    "minecraft:blaze_powder",
-    "thaumaturge:essentia_crystal",
-    "minecraft:redstone",
-    "minecraft:coal_block",
-    "thaumaturge:essentia_crystal",
-    "minecraft:magma_cream",
-    "minecraft:blaze_powder"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:coal_block"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "minecraft:coal_block"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:magma_cream"
+    },
+    {
+      "item": "minecraft:blaze_powder"
+    }
   ],
   "instability": 6,
   "research": {

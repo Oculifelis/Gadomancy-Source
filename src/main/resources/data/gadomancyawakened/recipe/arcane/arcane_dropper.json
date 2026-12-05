@@ -15,10 +15,18 @@
     }
   ],
   "key": {
-    "S": "thaumaturge:stone_arcane_brick",
-    "D": "minecraft:dropper",
-    "A": "thaumaturge:alchemical_construct",
-    "B": "thaumaturge:bellows"
+    "S": {
+      "item": "thaumaturge:stone_arcane_brick"
+    },
+    "D": {
+      "item": "minecraft:dropper"
+    },
+    "A": {
+      "item": "thaumaturge:alchemical_construct"
+    },
+    "B": {
+      "item": "thaumaturge:bellows"
+    }
   },
   "pattern": [
     "SDS",

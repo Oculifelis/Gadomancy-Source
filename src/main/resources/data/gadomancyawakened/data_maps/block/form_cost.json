@@ -22,14 +22,6 @@
       "thaumaturge:aqua": 100,
       "thaumaturge:ordo": 100,
       "thaumaturge:perditio": 100
-    },
-    "gadomancyawakened:portal_focus": {
-      "thaumaturge:aer": 150,
-      "thaumaturge:terra": 150,
-      "thaumaturge:ignis": 150,
-      "thaumaturge:aqua": 150,
-      "thaumaturge:ordo": 150,
-      "thaumaturge:perditio": 150
     }
   }
 }

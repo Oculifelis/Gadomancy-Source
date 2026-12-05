@@ -14,6 +14,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -29,12 +30,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * The Node Manipulator block. Unformed, a wand used on it forms the structure (100 of each primal from that wand,
- * 150 with a Portal Focus).
- * Formed, it is a wand pedestal: use a wand to put it in, an empty hand to take it out.
+ * The Node Manipulator block. Unformed, a wand used on it forms the structure (its form_cost, 100 of each primal by
+ * default, from that wand). Formed, it holds a wand and a lens: use either to put it in, an empty hand to take the
+ * wand out, then the lens.
  */
 public class NodeManipulatorBlock extends BaseEntityBlock {
     public static final MapCodec<NodeManipulatorBlock> CODEC = simpleCodec(NodeManipulatorBlock::new);
@@ -59,46 +60,69 @@ public class NodeManipulatorBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                           InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof ItemWand) || !(level.getBlockEntity(pos) instanceof NodeManipulatorBlockEntity be)) {
+        if (!(level.getBlockEntity(pos) instanceof NodeManipulatorBlockEntity be)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (be.formed() && be.lens().isEmpty() && GDDataMaps.lens(stack).isPresent()) {
+            if (!level.isClientSide()) {
+                be.setLens(stack.copyWithCount(1));
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.2F);
+            }
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (!(stack.getItem() instanceof ItemWand)) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         if (!be.formed()) {
             if (!NodeManipulatorBlockEntity.pattern(level, pos)) {
-                player.sendOverlayMessage(Component.translatable("gadomancyawakened.manipulator.incomplete"));
-                return InteractionResult.FAIL;
+                player.displayClientMessage(Component.translatable("gadomancyawakened.manipulator.incomplete"), true);
+                return ItemInteractionResult.FAIL;
             }
-            Map<ResourceKey<IAspect>, Integer> cost = GDDataMaps.formCost(
-                    level.getBlockState(pos.above()).is(GDRegistry.PORTAL_FOCUS.get()) ? GDRegistry.PORTAL_FOCUS.get() : this);
-            if (!WandVisHelper.payCosts(stack, player, cost, false, false)) {
-                player.sendOverlayMessage(Component.translatable("gadomancyawakened.manipulator.no_vis"));
-                return InteractionResult.FAIL;
+            Map<ResourceKey<IAspect>, Integer> cost = GDDataMaps.formCost(this);
+            if (!WandVisHelper.payCosts(stack, player, cost, true, false)) {
+                player.displayClientMessage(Component.translatable("gadomancyawakened.manipulator.no_vis"), true);
+                return ItemInteractionResult.FAIL;
             }
             be.setFormed(true);
             level.playSound(null, pos, SoundEvents.BEACON_ACTIVATE, SoundSource.BLOCKS, 1.0F, 0.8F);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
         if (be.wand().isEmpty()) {
             be.setWand(stack.copyWithCount(1));
             stack.consume(1, player);
         }
-        return InteractionResult.SUCCESS;
+        return ItemInteractionResult.SUCCESS;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (level.getBlockEntity(pos) instanceof NodeManipulatorBlockEntity be && !be.wand().isEmpty()) {
+        if (level.getBlockEntity(pos) instanceof NodeManipulatorBlockEntity be && (!be.wand().isEmpty() || !be.lens().isEmpty())) {
             if (!level.isClientSide()) {
-                player.getInventory().placeItemBackInInventory(be.wand());
-                be.setWand(ItemStack.EMPTY);
+                if (!be.wand().isEmpty()) {
+                    player.getInventory().placeItemBackInInventory(be.wand());
+                    be.setWand(ItemStack.EMPTY);
+                } else {
+                    player.getInventory().placeItemBackInInventory(be.lens());
+                    be.setLens(ItemStack.EMPTY);
+                }
             }
             return InteractionResult.SUCCESS;
         }
         return InteractionResult.PASS;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof NodeManipulatorBlockEntity be) {
+            be.preRemoveSideEffects(pos, state);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override
@@ -109,37 +133,5 @@ public class NodeManipulatorBlock extends BaseEntityBlock {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() ? null : createTickerHelper(type, GDRegistry.NODE_MANIPULATOR_BE.get(), NodeManipulatorBlockEntity::tick);
-    }
-
-    /** The Randomization Focus: a small block that stands only on a Node Manipulator. */
-    public static class Focus extends Block {
-        public static final MapCodec<Focus> CODEC = simpleCodec(Focus::new);
-        private static final VoxelShape FOCUS = box(3, 0, 3, 13, 6, 13);
-
-        public Focus(Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        protected MapCodec<? extends Block> codec() {
-            return CODEC;
-        }
-
-        @Override
-        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return FOCUS;
-        }
-
-        @Override
-        protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
-            return level.getBlockState(pos.below()).is(GDRegistry.NODE_MANIPULATOR.get());
-        }
-
-        @Override
-        protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess ticks,
-                                         BlockPos pos, net.minecraft.core.Direction direction, BlockPos neighbourPos,
-                                         BlockState neighbour, net.minecraft.util.RandomSource random) {
-            return canSurvive(state, level, pos) ? state : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
-        }
     }
 }

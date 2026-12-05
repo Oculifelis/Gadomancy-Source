@@ -15,7 +15,7 @@
     }
   ],
   "catalyst": {
-    "neoforge:ingredient_type": "neoforge:components",
+    "type": "neoforge:components",
     "items": "gadomancyawakened:aura_core",
     "components": {
       "gadomancyawakened:core_aspect": "thaumaturge:perditio"

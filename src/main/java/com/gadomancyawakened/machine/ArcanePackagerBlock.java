@@ -19,11 +19,10 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
-import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Arcane Packager: a 12-pixel-high box that faces the placer; its menu packs up to nine stacks into a package. */
 public class ArcanePackagerBlock extends BaseEntityBlock {
@@ -70,10 +69,18 @@ public class ArcanePackagerBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean moved) {
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean moved) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof ArcanePackagerBlockEntity be) {
             be.redstone(level.hasNeighborSignal(pos));
         }
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ArcanePackagerBlockEntity be) {
+            net.minecraft.world.Containers.dropContents(level, pos, be);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

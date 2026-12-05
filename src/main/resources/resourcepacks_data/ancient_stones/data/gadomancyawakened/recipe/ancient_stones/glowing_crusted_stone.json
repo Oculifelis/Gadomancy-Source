@@ -19,9 +19,15 @@
     }
   ],
   "key": {
-    "G": "minecraft:glowstone_dust",
-    "N": "thaumaturge:nitor_yellow",
-    "S": "thaumaturge:eldritch_crust"
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    },
+    "N": {
+      "item": "thaumaturge:nitor_yellow"
+    },
+    "S": {
+      "item": "thaumaturge:eldritch_crust"
+    }
   },
   "pattern": [
     "GNG",

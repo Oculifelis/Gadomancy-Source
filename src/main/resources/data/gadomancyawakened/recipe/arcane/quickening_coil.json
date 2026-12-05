@@ -1,0 +1,37 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 4
+    }
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:copper_ingot"
+    },
+    "Q": {
+      "item": "thaumaturge:quicksilver"
+    },
+    "C": {
+      "item": "thaumaturge:crystal_ignis"
+    }
+  },
+  "pattern": [
+    "IQI",
+    "QCQ",
+    "IQI"
+  ],
+  "research": {
+    "entry": "gadomancyawakened:pylon_upgrades",
+    "stage": 0
+  },
+  "result": {
+    "id": "gadomancyawakened:quickening_coil"
+  },
+  "vis": 40
+}

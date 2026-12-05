@@ -18,14 +18,28 @@
       "amount": 8
     }
   ],
-  "catalyst": "thaumaturge:seal_breaker",
+  "catalyst": {
+    "item": "thaumaturge:seal_breaker"
+  },
   "components": [
-    "thaumaturge:elemental_pickaxe",
-    "thaumaturge:mechanism_complex",
-    "thaumaturge:elemental_axe",
-    "thaumaturge:mechanism_complex",
-    "thaumaturge:elemental_shovel",
-    "thaumaturge:mechanism_complex"
+    {
+      "item": "thaumaturge:elemental_pickaxe"
+    },
+    {
+      "item": "thaumaturge:mechanism_complex"
+    },
+    {
+      "item": "thaumaturge:elemental_axe"
+    },
+    {
+      "item": "thaumaturge:mechanism_complex"
+    },
+    {
+      "item": "thaumaturge:elemental_shovel"
+    },
+    {
+      "item": "thaumaturge:mechanism_complex"
+    }
   ],
   "instability": 3,
   "research": {

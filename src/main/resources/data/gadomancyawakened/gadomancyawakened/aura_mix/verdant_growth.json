@@ -1,0 +1,12 @@
+{
+  "first": "thaumaturge:herba",
+  "second": "thaumaturge:aqua",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "random_tick",
+      "count": 12
+    }
+  ]
+}

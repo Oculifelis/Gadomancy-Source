@@ -14,16 +14,34 @@
       "amount": 4
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "minecraft:spider_eye",
-    "thaumaturge:essentia_crystal",
-    "minecraft:rotten_flesh",
-    "thaumaturge:essentia_crystal",
-    "minecraft:spider_eye",
-    "thaumaturge:essentia_crystal",
-    "minecraft:rotten_flesh"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:spider_eye"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "minecraft:rotten_flesh"
+    }
   ],
   "instability": 5,
   "research": {

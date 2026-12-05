@@ -11,7 +11,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Element: Darkness. Every 16 ticks, held anywhere in an inventory or lying on the ground, it blinds every living thing
@@ -31,7 +31,10 @@ public class VoidElementItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, ServerLevel level, Entity holder, @Nullable EquipmentSlot slot) {
+    public void inventoryTick(ItemStack stack, net.minecraft.world.level.Level world, Entity holder, int slotId, boolean selected) {
+        if (!(world instanceof ServerLevel level)) {
+            return;
+        }
         if (holder.tickCount % PERIOD == 0) {
             darken(level, holder);
         }

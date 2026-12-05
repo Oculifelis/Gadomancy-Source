@@ -1,0 +1,24 @@
+{
+  "first": "thaumaturge:motus",
+  "second": "thaumaturge:volatus",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:speed",
+      "amplifier": 1,
+      "add": 6,
+      "cap": 1200,
+      "targets": "players"
+    },
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:jump_boost",
+      "amplifier": 1,
+      "add": 6,
+      "cap": 1200,
+      "targets": "players"
+    }
+  ]
+}

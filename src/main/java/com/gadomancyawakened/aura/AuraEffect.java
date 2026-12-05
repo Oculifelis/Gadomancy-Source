@@ -28,12 +28,26 @@ public record AuraEffect(ResourceKey<IAspect> aspect, int interval, int range, L
 
     /** Runs every action whose pulse falls on this tick, centred on the pylon. */
     public void pulse(ServerLevel level, BlockPos centre, long tick) {
-        if (tick % interval != 0) {
+        pulse(level, centre, tick, 1f, 1f);
+    }
+
+    /** As {@link #pulse(ServerLevel, BlockPos, long)}, with the reach and the time between pulses scaled by an upgrade. */
+    public void pulse(ServerLevel level, BlockPos centre, long tick, float rangeMult, float intervalMult) {
+        if (tick % scaledInterval(intervalMult) != 0) {
             return;
         }
-        AABB box = new AABB(centre).inflate(range);
+        int r = scaledRange(rangeMult);
+        AABB box = new AABB(centre).inflate(r);
         for (AuraAction action : actions) {
-            action.apply(level, centre, range, box);
+            action.apply(level, centre, r, box);
         }
+    }
+
+    public int scaledRange(float mult) {
+        return Math.max(1, Math.round(range * mult));
+    }
+
+    public int scaledInterval(float mult) {
+        return Math.max(1, Math.round(interval * mult));
     }
 }

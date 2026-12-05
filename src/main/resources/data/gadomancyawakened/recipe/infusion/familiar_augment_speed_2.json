@@ -22,24 +22,58 @@
       "amount": 28
     }
   ],
-  "catalyst": "thaumaturge:runed_tablet",
+  "catalyst": {
+    "item": "thaumaturge:runed_tablet"
+  },
   "components": [
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:primal_charm",
-    "minecraft:nether_star",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:primal_charm",
-    "thaumaturge:primordial_pearl",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:primal_charm",
-    "minecraft:nether_star",
-    "thaumaturge:salis_mundus",
-    "thaumaturge:essentia_crystal",
-    "thaumaturge:primal_charm",
-    "thaumaturge:primordial_pearl",
-    "thaumaturge:salis_mundus"
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:primordial_pearl"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "minecraft:nether_star"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturge:primal_charm"
+    },
+    {
+      "item": "thaumaturge:primordial_pearl"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    }
   ],
   "instability": 9,
   "research": {

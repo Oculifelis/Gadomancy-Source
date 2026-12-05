@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.Nullable;
 
 /** Places sticky jar items against any face, and adds the sticky and network lines to jar tooltips. */
 public final class JarEvents {
@@ -66,7 +66,10 @@ public final class JarEvents {
         if (level.isClientSide()) {
             return;
         }
-        level.setBlock(target, jar, 3);
+        if (!level.setBlock(target, jar, 3)) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            return;
+        }
         if (level.getBlockEntity(target) instanceof GDJarBlockEntity be) {
             be.applyComponentsFromItemStack(stack);
             be.setFacing(face.getAxis().isHorizontal() ? face : player.getDirection().getOpposite());
@@ -78,6 +81,7 @@ public final class JarEvents {
 
     private static void onTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
+        if (event.getToolTip().isEmpty()) return;
         if (stack.has(GDComponents.STICKY.get())) {
             event.getToolTip().add(1, Component.translatable("gadomancyawakened.jar.sticky").withStyle(ChatFormatting.GREEN));
         }

@@ -14,14 +14,14 @@ import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 /**
@@ -32,16 +32,16 @@ import net.minecraft.world.item.ItemStack;
  */
 @JeiPlugin
 public final class GDJeiPlugin implements IModPlugin {
-    public record Aura(Identifier aspect, ItemStack essentia, AuraEffect effect) {}
+    public record Aura(ResourceLocation aspect, ItemStack essentia, AuraEffect effect) {}
 
-    static final IRecipeType<Aura> AURA_PYLON = IRecipeType.create(GadomancyAwakened.id("aura_pylon"), Aura.class);
+    static final RecipeType<Aura> AURA_PYLON = new RecipeType<>(GadomancyAwakened.id("aura_pylon"), Aura.class);
 
     private static final String[] INFO = {"arcane_package", "arcane_package_essentia", "arcane_packager", "ethereal_familiar",
             "familiar_augment", "remote_jar", "revealing_lens", "infusion_claw", "block_protector", "knowledge_book",
             "essentia_compressor", "node_manipulator", "aura_core", "aura_pylon"};
 
     @Override
-    public Identifier getPluginUid() {
+    public ResourceLocation getPluginUid() {
         return GadomancyAwakened.id("jei");
     }
 
@@ -52,7 +52,7 @@ public final class GDJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addCraftingStation(AURA_PYLON, GDRegistry.AURA_PYLON_PEAK.get(), GDRegistry.AURA_PYLON.get());
+        registration.addRecipeCatalysts(AURA_PYLON, GDRegistry.AURA_PYLON_PEAK.get(), GDRegistry.AURA_PYLON.get());
     }
 
     @Override
@@ -62,7 +62,7 @@ public final class GDJeiPlugin implements IModPlugin {
         if (level != null) {
             var aspects = level.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY);
             level.registryAccess().lookup(AuraEffect.REGISTRY_KEY).ifPresent(registry -> registry.listElements().forEach(entry ->
-                    aspects.get(entry.value().aspect()).ifPresent(aspect -> auras.add(new Aura(aspect.key().identifier(),
+                    aspects.get(entry.value().aspect()).ifPresent(aspect -> auras.add(new Aura(aspect.key().location(),
                             EssentiaCrystalAccess.create(aspect, 1), entry.value())))));
         }
         auras.sort((a, b) -> a.aspect().compareTo(b.aspect()));
@@ -82,7 +82,7 @@ public final class GDJeiPlugin implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, Aura recipe, IFocusGroup focuses) {
-            builder.addInputSlot(4, 5).setStandardSlotBackground().add(recipe.essentia());
+            builder.addInputSlot(4, 5).setStandardSlotBackground().addItemStack(recipe.essentia());
         }
 
         @Override

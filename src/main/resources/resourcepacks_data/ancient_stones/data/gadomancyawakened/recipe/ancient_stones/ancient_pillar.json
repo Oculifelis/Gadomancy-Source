@@ -14,7 +14,9 @@
       "amount": 12
     }
   ],
-  "catalyst": "thaumaturge:stone_arcane_brick",
+  "catalyst": {
+    "item": "thaumaturge:stone_arcane_brick"
+  },
   "research": {
     "entry": "gadomancyawakened:ancient_stones"
   },
