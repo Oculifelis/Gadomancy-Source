@@ -5,6 +5,7 @@ import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
+import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -16,6 +17,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Unit;
@@ -41,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * A package already inside a package can hold no further package (the original's depth-2 limit); trying blows the
  * contents out with a small harmless bang. Hoppers put in through the front face and take out from the bottom.
  */
-public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, IEssentiaTransport {
+public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MachineEssentiaTransport {
     public static final int SLOTS = 12;
     public static final int LEATHER = 9;
     public static final int STRING = 10;
@@ -81,6 +83,9 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
     /** PACKING only: ticks packed so far, 0..PACK_TICKS-1. Changed only through {@link #enterCycle} and the tick. */
     private int progress;
     private int fabrico;
+    /** Essentia waiting to be packed: one aspect at a time, never Fabrico, up to 64. */
+    private @Nullable ResourceKey<IAspect> cargo;
+    private int cargoAmount;
     /** Last redstone level seen; saved so a reload under a held signal is not a new rising edge. */
     private boolean powered;
     private int clock;
@@ -141,6 +146,9 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
 
     public static void tick(Level level, BlockPos pos, BlockState state, ArcanePackagerBlockEntity be) {
         be.clock++;
+        if (be.clock % 5 == 0 && be.cargoAmount < EssentiaPackageItem.MAX && be.itemSlotsEmpty()) {
+            be.pullCargo(level, pos);
+        }
         if (be.cycle == Cycle.IDLE) {
             if ((be.settings & AUTO_START) != 0 && be.clock % 5 == 0 && be.canPack()) {
                 be.enterCycle(Cycle.PACKING);
@@ -156,6 +164,27 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
         be.setChanged();
     }
 
+    /** With its item slots empty, the packager draws essentia to pack from a jar or other source touching it. */
+    private void pullCargo(Level level, BlockPos pos) {
+        for (Direction d : Direction.values()) {
+            IEssentiaTransport from = level.getCapability(EssentiaCapabilities.TRANSPORT, pos.relative(d), d.getOpposite());
+            if (from == null || !from.canOutputTo(d.getOpposite())) {
+                continue;
+            }
+            Holder<IAspect> type = from.getEssentiaType(d.getOpposite());
+            if (type == null || type.is(TTAspects.FABRICO) || type.unwrapKey().isEmpty() || (cargo != null && !type.is(cargo))) {
+                continue;
+            }
+            int taken = from.takeEssentia(type, Math.min(8, EssentiaPackageItem.MAX - cargoAmount), d.getOpposite());
+            if (taken > 0) {
+                cargo = type.unwrapKey().get();
+                cargoAmount += taken;
+                setChanged();
+                return;
+            }
+        }
+    }
+
     private boolean canPack() {
         if (!items.get(OUTPUT).isEmpty()) {
             return false;
@@ -164,7 +193,7 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
         for (int i = 0; i < 9; i++) {
             any |= !items.get(i).isEmpty();
         }
-        if (!any) {
+        if (!any && cargoAmount <= 0) {
             return false;
         }
         return (settings & USE_ESSENTIA) != 0 ? fabrico >= FABRICO_COST
@@ -172,6 +201,17 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     private void pack(Level level, BlockPos pos) {
+        if (cargoAmount > 0 && cargo != null && itemSlotsEmpty()) {
+            ItemStack out = new ItemStack(GDRegistry.ESSENTIA_PACKAGE.get());
+            out.set(GDComponents.PACKED_ESSENTIA.get(), new EssentiaPackageItem.Packed(cargo, cargoAmount));
+            cargo = null;
+            cargoAmount = 0;
+            payCost();
+            items.set(OUTPUT, out);
+            level.playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 1.0F, 0.8F);
+            setChanged();
+            return;
+        }
         List<ItemStack> merged = new ArrayList<>();
         boolean nested = false;
         for (int i = 0; i < 9; i++) {
@@ -201,18 +241,31 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
         if ((settings & DISGUISE) != 0) {
             out.set(GDComponents.DISGUISED.get(), Unit.INSTANCE);
         }
-        if (essentia) {
-            fabrico -= FABRICO_COST;
-        } else {
-            items.get(LEATHER).shrink(1);
-            items.get(STRING).shrink(1);
-        }
+        payCost();
         for (int i = 0; i < 9; i++) {
             items.set(i, ItemStack.EMPTY);
         }
         items.set(OUTPUT, out);
         level.playSound(null, pos, SoundEvents.BUNDLE_INSERT, SoundSource.BLOCKS, 1.0F, 0.8F);
         setChanged();
+    }
+
+    private void payCost() {
+        if ((settings & USE_ESSENTIA) != 0) {
+            fabrico -= FABRICO_COST;
+        } else {
+            items.get(LEATHER).shrink(1);
+            items.get(STRING).shrink(1);
+        }
+    }
+
+    private boolean itemSlotsEmpty() {
+        for (int i = 0; i < 9; i++) {
+            if (!items.get(i).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void mergeInto(List<ItemStack> into, ItemStack stack) {
@@ -276,12 +329,12 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
 
     @Override
     public boolean canPlaceItemThroughFace(int slot, ItemStack stack, @Nullable Direction side) {
-        return side != Direction.DOWN && canPlaceItem(slot, stack);
+        return side == getBlockState().getValue(ArcanePackagerBlock.FACING) && canPlaceItem(slot, stack);
     }
 
     @Override
     public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
-        return true;
+        return side == Direction.DOWN && slot == OUTPUT;
     }
 
     // ---- essentia: Fabrico, like a jar ----
@@ -307,12 +360,22 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
 
     @Override
     public @Nullable Holder<IAspect> getSuctionType(Direction face) {
-        return level == null || fabrico >= FABRICO_MAX ? null : Aspects.resolve(level, TTAspects.FABRICO);
+        if (level == null) {
+            return null;
+        }
+        if ((settings & USE_ESSENTIA) != 0 && fabrico < FABRICO_MAX) {
+            return Aspects.resolve(level, TTAspects.FABRICO);
+        }
+        return cargo == null || cargoAmount >= EssentiaPackageItem.MAX ? null : Aspects.resolve(level, cargo);
     }
 
+    /** Fabrico for the package cost pulls hard; essentia to pack pulls like a jar. */
     @Override
     public int getSuctionAmount(Direction face) {
-        return fabrico < FABRICO_MAX ? 64 : 0;
+        if ((settings & USE_ESSENTIA) != 0 && fabrico < FABRICO_MAX) {
+            return 64;
+        }
+        return cargoAmount < EssentiaPackageItem.MAX ? 32 : 0;
     }
 
     @Override
@@ -321,15 +384,22 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        if (type.is(TTAspects.FABRICO)) return Math.max(0, FABRICO_MAX - fabrico);
+        return type.unwrapKey().isPresent() && (cargo == null || type.is(cargo)) ? EssentiaPackageItem.MAX - cargoAmount : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (!type.is(TTAspects.FABRICO)) {
-            return 0;
+        int added = Math.min(amount, spaceFor(type, face));
+        if (added <= 0) return 0;
+        if (type.is(TTAspects.FABRICO)) {
+            fabrico += added;
+        } else {
+            cargo = type.unwrapKey().orElseThrow();
+            cargoAmount += added;
         }
-        int added = Math.min(amount, FABRICO_MAX - fabrico);
-        fabrico += added;
-        if (added > 0) {
-            setChanged();
-        }
+        setChanged();
         return added;
     }
 
@@ -358,6 +428,12 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
         progress = cycle == Cycle.PACKING ? Math.max(0, Math.min(PACK_TICKS - 1, input.getIntOr("progress", 0))) : 0;
         fabrico = input.getIntOr("fabrico", 0);
         powered = input.getBooleanOr("powered", false);
+        cargoAmount = Math.max(0, Math.min(EssentiaPackageItem.MAX, input.getIntOr("cargo_amount", 0)));
+        cargo = cargoAmount <= 0 ? null : input.getString("cargo").map(net.minecraft.resources.Identifier::tryParse)
+                .map(id -> ResourceKey.create(IAspect.REGISTRY_KEY, id)).orElse(null);
+        if (cargo == null) {
+            cargoAmount = 0;
+        }
     }
 
     @Override
@@ -371,6 +447,10 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
         }
         output.putInt("fabrico", fabrico);
         output.putBoolean("powered", powered);
+        if (cargo != null && cargoAmount > 0) {
+            output.putString("cargo", cargo.identifier().toString());
+            output.putInt("cargo_amount", cargoAmount);
+        }
     }
 
     /** Saved cycle fields in one line, for the save/load round-trip self-test. */

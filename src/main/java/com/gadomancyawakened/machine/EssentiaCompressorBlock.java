@@ -81,7 +81,7 @@ public class EssentiaCompressorBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(stack, player, GDDataMaps.formCost(this), false, false)) {
+        if (!WandVisHelper.payCosts(stack, player, GDDataMaps.formCost(this), true, false)) {
             player.sendOverlayMessage(Component.translatable("gadomancyawakened.compressor.no_vis"));
             return InteractionResult.FAIL;
         }

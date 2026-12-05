@@ -1,5 +1,7 @@
 package com.gadomancyawakened.machine;
 
+import com.gadomancyawakened.GDComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -15,6 +17,19 @@ import net.minecraft.world.level.Level;
 public class ArcanePackageItem extends Item {
     public ArcanePackageItem(Properties properties) {
         super(properties);
+    }
+
+    public static void hideDisguisedContents(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof ArcanePackageItem && stack.has(GDComponents.DISGUISED.get())) {
+            stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
+                    .addToTooltip(event.getContext(), event.getToolTip()::remove, event.getFlags(), stack);
+        }
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return stack.has(GDComponents.DISGUISED.get()) ? Component.translatable("item.thaumaturge.loot_bag_common") : super.getName(stack);
     }
 
     @Override

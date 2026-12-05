@@ -1,0 +1,33 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 12
+    }
+  ],
+  "catalyst": "gadomancyawakened:remote_jar",
+  "components": [
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:jar_normal",
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:ingot_thaumium",
+    "thaumaturge:jar_normal"
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "gadomancyawakened:remote_jar_tiers"
+  },
+  "result": {
+    "id": "gadomancyawakened:thaumium_remote_jar"
+  }
+}

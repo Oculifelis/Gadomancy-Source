@@ -1,0 +1,9 @@
+{
+  "values": {
+    "gadomancyawakened:randomization_lens": {
+      "min_store": 70,
+      "work_ticks": 300,
+      "outcomes": []
+    }
+  }
+}

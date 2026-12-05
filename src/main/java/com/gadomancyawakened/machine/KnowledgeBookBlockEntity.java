@@ -8,7 +8,6 @@ import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.capability.IPlayerKnowledge;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeType;
-import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.api.research.IResearchCategory;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * (max(0, 200 - knowledge) + 100) chance of a point, where knowledge sums the {@code gadomancyawakened:knowledge} data map
  * values of blocks within 4 across and 3 up or down (rescanned every 200 ticks). One Cognitio is 150 ticks of fuel.
  */
-public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class KnowledgeBookBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     private static final int TICKS_PER_ESSENTIA = 150;
     private static final int MAX_FUEL = 8 * TICKS_PER_ESSENTIA;
 
@@ -160,11 +159,13 @@ public class KnowledgeBookBlockEntity extends BlockEntity implements IEssentiaTr
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        return side(face) && type.is(TTAspects.COGNITIO) ? Math.max(0, (MAX_FUEL - fuel) / TICKS_PER_ESSENTIA) : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (!side(face) || !type.is(TTAspects.COGNITIO)) {
-            return 0;
-        }
-        int added = Math.min(amount, (MAX_FUEL - fuel) / TICKS_PER_ESSENTIA);
+        int added = Math.max(0, Math.min(amount, spaceFor(type, face)));
         fuel += added * TICKS_PER_ESSENTIA;
         if (added > 0) {
             setChanged();

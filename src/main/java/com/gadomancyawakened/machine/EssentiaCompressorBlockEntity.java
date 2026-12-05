@@ -6,7 +6,6 @@ import com.gadomancyawakened.machine.EssentiaCompressorBlock.Part;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
-import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityPedestal;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -37,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * 400 ticks and grows by one; once grown it drags nearby entities towards itself. Values from Gadomancy 1.5.17.
  * A part that loses its partners bursts, spilling flux instead of the original's taint.
  */
-public class EssentiaCompressorBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class EssentiaCompressorBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     public static final int MAX_SIZE = 8;
     private static final int BASE_CAP = 200;
     private static final int CAP_STEP = (3000 - BASE_CAP) / MAX_SIZE;
@@ -63,7 +62,7 @@ public class EssentiaCompressorBlockEntity extends BlockEntity implements IEssen
         return BASE_CAP + CAP_STEP * size;
     }
 
-    private @Nullable EssentiaCompressorBlockEntity master() {
+    public @Nullable EssentiaCompressorBlockEntity master() {
         if (level == null || part() == Part.NONE) {
             return null;
         }
@@ -193,49 +192,77 @@ public class EssentiaCompressorBlockEntity extends BlockEntity implements IEssen
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        EssentiaCompressorBlockEntity m = canInputFrom(face) ? master() : null;
+        return m == null || type.unwrapKey().isEmpty() ? 0 : Math.max(0, m.capPerAspect() - m.amountOf(type));
+    }
+
+    @Override
+    public int availableForExtraction(Holder<IAspect> type, Direction face) {
+        EssentiaCompressorBlockEntity m = canOutputTo(face) ? master() : null;
+        return m == null ? 0 : m.amountOf(type);
+    }
+
+    @Override
     public int takeEssentia(Holder<IAspect> type, int amount, Direction face) {
         EssentiaCompressorBlockEntity m = master();
-        if (!port(face) || m == null) {
-            return 0;
-        }
-        ResourceKey<IAspect> key = type.unwrapKey().orElse(null);
-        int has = key == null ? 0 : m.store.getOrDefault(key, 0);
-        int taken = Math.min(has, amount);
-        if (taken > 0) {
-            if (has == taken) {
-                m.store.remove(key);
-            } else {
-                m.store.put(key, has - taken);
-            }
-            m.setChanged();
-        }
-        return taken;
+        return !port(face) || m == null ? 0 : m.extract(type, amount);
     }
 
     @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
         EssentiaCompressorBlockEntity m = master();
+        return !port(face) || m == null ? 0 : m.insert(type, amount);
+    }
+
+    /** Takes up to {@code amount} of one aspect out of this (master) block's store; returns how much it took. */
+    public int extract(Holder<IAspect> type, int amount) {
         ResourceKey<IAspect> key = type.unwrapKey().orElse(null);
-        if (!port(face) || m == null || key == null) {
+        int has = key == null ? 0 : store.getOrDefault(key, 0);
+        int taken = Math.max(0, Math.min(has, amount));
+        if (taken > 0) {
+            if (has == taken) {
+                store.remove(key);
+            } else {
+                store.put(key, has - taken);
+            }
+            setChanged();
+        }
+        return taken;
+    }
+
+    /** Puts up to {@code amount} of one aspect into this (master) block's store; returns how much fitted. */
+    public int insert(Holder<IAspect> type, int amount) {
+        ResourceKey<IAspect> key = type.unwrapKey().orElse(null);
+        if (key == null) {
             return 0;
         }
-        int has = m.store.getOrDefault(key, 0);
-        int added = Math.max(0, Math.min(amount, m.capPerAspect() - has));
+        int has = store.getOrDefault(key, 0);
+        int added = Math.max(0, Math.min(amount, capPerAspect() - has));
         if (added > 0) {
-            m.store.put(key, has + added);
-            m.setChanged();
+            store.put(key, has + added);
+            setChanged();
         }
         return added;
+    }
+
+    /** One aspect this (master) block holds, stable for the current game tick, or null when it is empty. */
+    public @Nullable Holder<IAspect> anyAspect() {
+        if (store.isEmpty() || level == null) {
+            return null;
+        }
+        List<ResourceKey<IAspect>> keys = new ArrayList<>(store.keySet());
+        return Aspects.resolve(level, keys.get(Math.floorMod(level.getGameTime(), keys.size())));
+    }
+
+    public int amountOf(Holder<IAspect> type) {
+        return type.unwrapKey().map(k -> store.getOrDefault(k, 0)).orElse(0);
     }
 
     @Override
     public @Nullable Holder<IAspect> getEssentiaType(Direction face) {
         EssentiaCompressorBlockEntity m = master();
-        if (!port(face) || m == null || m.store.isEmpty() || level == null) {
-            return null;
-        }
-        List<ResourceKey<IAspect>> keys = new ArrayList<>(m.store.keySet());
-        return Aspects.resolve(level, keys.get(level.getRandom().nextInt(keys.size())));
+        return !port(face) || m == null ? null : m.anyAspect();
     }
 
     @Override

@@ -23,6 +23,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The Remote Jar: a warded jar tied to a network. Using a remote jar item on a placed one links them: an unlinked jar
  * starts a new network, which the item copies. Placing a linked item joins its network. Linked jars share essentia.
+ * The Thaumium and Void Remote Jars use this block too; their size comes from the jar_tier data map, and any remote jar
+ * links with any other.
  */
 public class RemoteJarBlock extends AbstractBlockJar {
     public static final MapCodec<RemoteJarBlock> CODEC = simpleCodec(RemoteJarBlock::new);
@@ -53,7 +55,7 @@ public class RemoteJarBlock extends AbstractBlockJar {
 
     @Override
     protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!stack.is(GDRegistry.REMOTE_JAR.get().asItem()) || player.isShiftKeyDown()) {
+        if (!(stack.getItem() instanceof RemoteJarItem) || player.isShiftKeyDown()) {
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof GDJarBlockEntity jar)) {

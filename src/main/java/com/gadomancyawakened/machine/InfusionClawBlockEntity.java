@@ -115,7 +115,10 @@ public class InfusionClawBlockEntity extends BlockEntity {
             level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.6F, 0.6F);
             setChanged();
         }
-        powered = now;
+        if (powered != now) {
+            powered = now;
+            setChanged();
+        }
     }
 
     public int signal() {
@@ -167,7 +170,7 @@ public class InfusionClawBlockEntity extends BlockEntity {
             float drawn = AuraHelper.drainVis(level, worldPosition, room / 100.0F, false);
             int add = (int) (drawn * 100);
             if (add > 0) {
-                WandVisHelper.topUpCentivis(wand, a, add, false);
+                WandVisHelper.topUpCentivis(wand, a, add, true);
                 changed = true;
             }
         }

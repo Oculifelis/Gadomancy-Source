@@ -32,6 +32,8 @@ public final class GDClient {
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(GDRegistry.REMOTE_JAR_BE.get(), JarRenderer::new);
         event.registerBlockEntityRenderer(GDRegistry.STICKY_JAR_BE.get(), StickyJarRenderer::new);
+        event.registerEntityRenderer(com.gadomancyawakened.maze.GDMaze.KEEPER.get(),
+                com.leclowndu93150.thaumaturge.client.entity.EldritchGuardianRenderer::new);
     }
 
     static final class StickyState extends BlockEntityRenderState {

@@ -1,0 +1,14 @@
+{
+  "values": {
+    "gadomancyawakened:remote_jar": {
+      "capacity": 250
+    },
+    "gadomancyawakened:thaumium_remote_jar": {
+      "capacity": 1000
+    },
+    "gadomancyawakened:void_remote_jar": {
+      "capacity": 4000,
+      "voids": true
+    }
+  }
+}

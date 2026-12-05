@@ -1,0 +1,16 @@
+{
+  "first": "thaumaturge:bestia",
+  "second": "thaumaturge:victus",
+  "distance": 8,
+  "interval": 20,
+  "actions": [
+    {
+      "type": "age_up",
+      "chance": 0.15
+    },
+    {
+      "type": "regrow_wool",
+      "chance": 0.25
+    }
+  ]
+}

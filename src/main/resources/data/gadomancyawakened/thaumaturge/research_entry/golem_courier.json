@@ -1,0 +1,51 @@
+{
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.golem_courier.title",
+  "parents": [
+    "gadomancyawakened:arcane_packager",
+    "thaumaturge:golem_logistics"
+  ],
+  "column": 0,
+  "row": -4,
+  "icons": [
+    "gadomancyawakened:seal_courier"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.golem_courier.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.golem_courier.stage_1",
+      "recipes": [
+        "gadomancyawakened:crucible/seal_courier"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 4
+    }
+  ],
+  "complexity": 2
+}

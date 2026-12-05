@@ -13,7 +13,7 @@ public final class GDTags {
 
     /** Blocks that stand at the Node Manipulator's corners, level with it (the original's ancient pedestal stone). */
     public static final TagKey<Block> MANIPULATOR_PILLARS = TagKey.create(Registries.BLOCK, GadomancyAwakened.id("manipulator_pillars"));
-    /** Blocks on top of the pillars, level with the focus (the original's ancient stone). */
+    /** Blocks on top of the pillars, one above the manipulator (the original's ancient stone). */
     public static final TagKey<Block> MANIPULATOR_CAPS = TagKey.create(Registries.BLOCK, GadomancyAwakened.id("manipulator_caps"));
 
     private GDTags() {

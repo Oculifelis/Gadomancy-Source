@@ -29,6 +29,7 @@ import org.jspecify.annotations.Nullable;
  * Two armour crafts in the grid, both kept as components so nothing is lost:
  * <ul>
  * <li><b>Revealer</b>: a helmet with a Revealing Lens gains Thaumaturge's goggles upgrade (sees nodes and aspects).</li>
+ * <li><b>Keeper's Lens</b>: a helmet with a Keeper's Lens shows pylon reach and node drain ({@code keeper_lens}).</li>
  * <li><b>Disguise</b>: a piece of armour, a slimeball and another piece for the same slot makes the first look like the
  * second; with a potion of invisibility instead it looks like nothing. The armour's {@code equippable} model is swapped
  * and the old one kept in {@code gadomancyawakened:disguise}; armour, slimeball and water bottle take the disguise off.</li>
@@ -73,6 +74,12 @@ public class ArmorRecipe extends CustomRecipe {
             if (other.is(GDRegistry.REVEALING_LENS.get()) && worn.slot() == EquipmentSlot.HEAD && !armour.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
                 ItemStack out = armour.copyWithCount(1);
                 out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
+                return out;
+            }
+            if (other.is(com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.get()) && worn.slot() == EquipmentSlot.HEAD
+                    && !armour.has(GDComponents.KEEPER_LENS.get())) {
+                ItemStack out = armour.copyWithCount(1);
+                out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);
                 return out;
             }
             return null;

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "gadomancyawakened:block/node_stabiliser"
+    },
+    "lit=true": {
+      "model": "gadomancyawakened:block/node_stabiliser_on"
+    }
+  }
+}

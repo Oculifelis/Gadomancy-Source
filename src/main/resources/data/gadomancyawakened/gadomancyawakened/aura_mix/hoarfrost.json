@@ -1,0 +1,20 @@
+{
+  "first": "thaumaturge:gelum",
+  "second": "thaumaturge:aqua",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "freeze_water",
+      "min": 2,
+      "max": 6
+    },
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:slowness",
+      "amplifier": 0,
+      "add": 8,
+      "cap": 200
+    }
+  ]
+}

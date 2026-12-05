@@ -28,6 +28,10 @@ public final class GDComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> DISGUISED = COMPONENTS.registerComponentType("disguised",
             b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
 
+    /** A helmet fitted with the Keeper's Lens: shows pylon reach and node drain. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> KEEPER_LENS = COMPONENTS.registerComponentType("keeper_lens",
+            b -> b.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC));
+
     /** The primal an aura core was attuned to; absent on a blank core. */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceKey<IAspect>>> CORE_ASPECT = COMPONENTS.registerComponentType("core_aspect",
             b -> b.persistent(ResourceKey.codec(IAspect.REGISTRY_KEY)).networkSynchronized(ResourceKey.streamCodec(IAspect.REGISTRY_KEY)));
@@ -46,6 +50,11 @@ public final class GDComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.equipment.Equippable>> DISGUISE =
             COMPONENTS.registerComponentType("disguise", b -> b.persistent(net.minecraft.world.item.equipment.Equippable.CODEC)
                     .networkSynchronized(net.minecraft.world.item.equipment.Equippable.STREAM_CODEC));
+
+    /** What an essentia package holds: one aspect, up to 64. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.gadomancyawakened.machine.EssentiaPackageItem.Packed>> PACKED_ESSENTIA =
+            COMPONENTS.registerComponentType("packed_essentia", b -> b.persistent(com.gadomancyawakened.machine.EssentiaPackageItem.Packed.CODEC)
+                    .networkSynchronized(com.gadomancyawakened.machine.EssentiaPackageItem.Packed.STREAM_CODEC));
 
     private GDComponents() {
     }

@@ -1,5 +1,6 @@
 package com.gadomancyawakened.node;
 
+import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.gadomancyawakened.GDTags;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
@@ -27,24 +28,20 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Node Manipulator. Formed: a Randomization Focus on top, four pillars ({@code gadomancyawakened:manipulator_pillars})
- * at the corners and four caps ({@code gadomancyawakened:manipulator_caps}) on them, with a node two blocks above. With a wand
- * inside it moves 1 vis (100 centivis) a tick of a random primal into its store, up to 120 each; when the wand can give
- * no more and every primal has at least 70 it works for 300 ticks and then changes the node. The better fed, the more
- * likely bad outcomes are skipped. With a Portal Focus instead it fills each primal to 120 and, given four pedestals
- * holding Eldritch Eyes nearby, spends 400 ticks turning the node into a portal to a new labyrinth. Numbers from
- * Gadomancy 1.5.17.
+ * Node Manipulator. Formed: four pillars ({@code gadomancyawakened:manipulator_pillars}) at the corners with four caps
+ * ({@code gadomancyawakened:manipulator_caps}) on them, and a node two blocks above. It holds a wand and a lens (any item
+ * in the {@code gadomancyawakened:manipulator_lens} data map). It moves 1 vis (100 centivis) a tick of a random primal
+ * from the wand into its store, up to 120 each; when the wand can give no more and every primal has the lens's minimum
+ * it works for the lens's time and then changes the node. The better fed, the more likely bad outcomes are skipped.
+ * Numbers from Gadomancy 1.5.17 (the Randomization Lens keeps the old focus's 70 and 300).
  */
 public class NodeManipulatorBlockEntity extends BlockEntity {
     public static final List<ResourceKey<IAspect>> PRIMALS = List.of(TTAspects.AER, TTAspects.TERRA, TTAspects.IGNIS,
             TTAspects.AQUA, TTAspects.ORDO, TTAspects.PERDITIO);
     private static final int STORE_MAX = 120;
-    private static final int STORE_MIN = 70;
-    private static final int WORK_TICKS = 300;
-    private static final int PORTAL_STORE = 120;
-    private static final int PORTAL_TICKS = 400;
 
     private ItemStack wand = ItemStack.EMPTY;
+    private ItemStack lens = ItemStack.EMPTY;
     private boolean formed;
     private final int[] store = new int[PRIMALS.size()];
     private int work = -1;
@@ -67,6 +64,20 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    public ItemStack lens() {
+        return lens;
+    }
+
+    void setLens(ItemStack stack) {
+        lens = stack;
+        work = -1;
+        setChanged();
+    }
+
+    private GDDataMaps.@Nullable ManipulatorLens lensData() {
+        return GDDataMaps.lens(lens).orElse(null);
+    }
+
     void setFormed(boolean on) {
         formed = on;
         work = -1;
@@ -76,10 +87,6 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
 
     /** The structure round the manipulator, without the node. */
     static boolean pattern(Level level, BlockPos pos) {
-        BlockState focus = level.getBlockState(pos.above());
-        if (!focus.is(GDRegistry.RANDOMIZATION_FOCUS.get()) && !focus.is(GDRegistry.PORTAL_FOCUS.get())) {
-            return false;
-        }
         for (int dx = -1; dx <= 1; dx += 2) {
             for (int dz = -1; dz <= 1; dz += 2) {
                 if (!level.getBlockState(pos.offset(dx, 0, dz)).is(GDTags.MANIPULATOR_PILLARS)
@@ -103,9 +110,9 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
             be.working((ServerLevel) level, pos);
             return;
         }
-        if (!be.drainOne() && be.ready() && level.getBlockEntity(pos.above(2)) instanceof BlockEntityNode
-                && (!be.portalMode() || be.eyes(level, pos).size() >= 4)) {
+        if (!be.drainOne() && be.ready() && level.getBlockEntity(pos.above(2)) instanceof BlockEntityNode) {
             be.work = 0;
+            be.setChanged();
             level.playSound(null, pos, SoundEvents.BEACON_POWER_SELECT, SoundSource.BLOCKS, 0.8F, 0.7F);
         }
     }
@@ -130,26 +137,12 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         return true;
     }
 
-    private boolean portalMode() {
-        return level != null && level.getBlockState(worldPosition.above()).is(GDRegistry.PORTAL_FOCUS.get());
-    }
-
-    /** Pedestals within 8 across and -5..+10 up holding an Eldritch Eye, at most one per column. */
-    private List<BlockPos> eyes(Level level, BlockPos pos) {
-        List<BlockPos> found = new ArrayList<>();
-        java.util.Set<Long> columns = new java.util.HashSet<>();
-        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-8, -5, -8), pos.offset(8, 10, 8))) {
-            if (level.getBlockEntity(p) instanceof com.leclowndu93150.thaumaturge.content.infusion.BlockEntityPedestal ped
-                    && ped.getItem().is(com.leclowndu93150.thaumaturge.registry.TTItems.ELDRITCH_EYE.get())
-                    && columns.add(((long) p.getX() << 32) ^ (p.getZ() & 0xffffffffL))) {
-                found.add(p.immutable());
-            }
-        }
-        return found;
-    }
-
     private boolean ready() {
-        int min = portalMode() ? PORTAL_STORE : STORE_MIN;
+        GDDataMaps.ManipulatorLens data = lensData();
+        if (data == null) {
+            return false;
+        }
+        int min = data.minStore();
         for (int v : store) {
             if (v < min) {
                 return false;
@@ -168,39 +161,34 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         if (work % 10 == 0) {
             level.sendParticles(ParticleTypes.ENCHANT, pos.getX() + 0.5, pos.getY() + 2.5, pos.getZ() + 0.5, 12, 0.4, 0.4, 0.4, 0.8);
         }
-        if (portalMode()) {
-            List<BlockPos> eyes = eyes(level, pos);
-            if (eyes.size() < 4) {
-                work = -1;
-                setChanged();
-                return;
-            }
-            if (++work < PORTAL_TICKS) {
-                return;
-            }
-            openPortal(level, pos.above(2), eyes.subList(0, 4));
+        GDDataMaps.ManipulatorLens data = lensData();
+        if (data == null) {
             work = -1;
-            java.util.Arrays.fill(store, 0);
             setChanged();
             return;
         }
-        if (++work < WORK_TICKS) {
+        work++;
+        setChanged();
+        if (work < data.workTicks()) {
             return;
         }
         double avg = 0;
         for (int v : store) {
-            avg += v - STORE_MIN;
+            avg += v - data.minStore();
         }
         double chance = Math.max(0, Math.min(100, avg / store.length / 50 * 100));
         int skipBad = (int) Math.round(chance / 5);
-        List<NodeOutcome> outcomes = level.registryAccess().lookupOrThrow(NodeOutcome.REGISTRY_KEY).stream().toList();
+        List<NodeOutcome> outcomes = level.registryAccess().lookupOrThrow(NodeOutcome.REGISTRY_KEY).listElements()
+                .filter(h -> data.outcomes().isEmpty() || data.outcomes().contains(h.key().identifier()))
+                .map(Holder::value).toList();
         List<Holder<IAspect>> primals = PRIMALS.stream().map(k -> Aspects.resolve(level, k)).toList();
+        boolean stable = NodeStabiliserBlockEntity.holds(level, node.getBlockPos());
         for (int tries = 0; tries < 32 && !outcomes.isEmpty(); tries++) {
             NodeOutcome pick = roll(outcomes, level);
             if (pick == null) {
                 break;
             }
-            if (pick.polarity() == NodeOutcome.Polarity.NEGATIVE && level.getRandom().nextInt(100) < skipBad) {
+            if (pick.polarity() == NodeOutcome.Polarity.NEGATIVE && (stable || level.getRandom().nextInt(100) < skipBad)) {
                 continue;
             }
             if (pick.apply(node, level.getRandom(), primals)) {
@@ -212,26 +200,6 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         work = -1;
         java.util.Arrays.fill(store, 0);
         setChanged();
-    }
-
-    /** Eats the four eyes and the node and opens a Thaumaturge eldritch portal into a fresh labyrinth where the node was. */
-    private static void openPortal(ServerLevel level, BlockPos at, List<BlockPos> eyes) {
-        var maze = com.leclowndu93150.thaumaturge.api.labyrinth.LabyrinthHelper.open(level.getServer(),
-                net.minecraft.core.GlobalPos.of(level.dimension(), at), java.util.Optional.empty());
-        if (maze.isEmpty()) {
-            return;
-        }
-        for (BlockPos p : eyes) {
-            if (level.getBlockEntity(p) instanceof com.leclowndu93150.thaumaturge.content.infusion.BlockEntityPedestal ped) {
-                ped.setItem(ItemStack.EMPTY);
-            }
-        }
-        level.removeBlock(at, false);
-        level.setBlockAndUpdate(at, com.leclowndu93150.thaumaturge.registry.TTBlocks.ELDRITCH_PORTAL.get().defaultBlockState());
-        if (level.getBlockEntity(at) instanceof com.leclowndu93150.thaumaturge.content.eldritch.portal.BlockEntityEldritchPortal portal) {
-            portal.setLink(com.leclowndu93150.thaumaturge.content.eldritch.portal.PortalLink.intoLabyrinth(maze.get().id()));
-        }
-        level.playSound(null, at, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     private static @Nullable NodeOutcome roll(List<NodeOutcome> outcomes, ServerLevel level) {
@@ -255,17 +223,22 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
             Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, wand);
             wand = ItemStack.EMPTY;
         }
+        if (level != null && !lens.isEmpty()) {
+            Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, lens);
+            lens = ItemStack.EMPTY;
+        }
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         wand = input.read("wand", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+        lens = input.read("lens", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         formed = input.getBooleanOr("formed", false);
         work = input.getIntOr("work", -1);
         int[] saved = input.getIntArray("store").orElse(new int[0]);
-        for (int i = 0; i < store.length && i < saved.length; i++) {
-            store[i] = saved[i];
+        for (int i = 0; i < store.length; i++) {
+            store[i] = i < saved.length ? Math.clamp(saved[i], 0, STORE_MAX) : 0;
         }
     }
 
@@ -274,6 +247,9 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         if (!wand.isEmpty()) {
             output.store("wand", ItemStack.OPTIONAL_CODEC, wand);
+        }
+        if (!lens.isEmpty()) {
+            output.store("lens", ItemStack.OPTIONAL_CODEC, lens);
         }
         output.putBoolean("formed", formed);
         output.putInt("work", work);

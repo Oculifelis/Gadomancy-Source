@@ -31,6 +31,9 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class LegacyIds {
     private LegacyIds() {}
 
+    /** Items whose id changed outright: old path, new path. */
+    static final String[][] RENAMED_ITEMS = {{"randomization_focus", "randomization_lens"}, {"portal_focus", "rift_key"}};
+
     static void register(IEventBus modBus) {
         modBus.addListener(EventPriority.LOWEST, LegacyIds::aliasRegistry);
         NeoForge.EVENT_BUS.addListener(LegacyIds::migrateKnowledge);
@@ -46,6 +49,14 @@ public final class LegacyIds {
             if (id.getNamespace().equals(GadomancyAwakened.MODID)) {
                 registry.addAlias(GadomancyAwakened.legacyId(id.getPath().replace(GadomancyAwakened.MODID, GadomancyAwakened.LEGACY_MODID)), id);
                 count++;
+            }
+        }
+        if (registry == BuiltInRegistries.ITEM) {
+            // The manipulator foci were blocks; the lens and the key replace them as items. Placed foci are dropped.
+            for (String[] pair : RENAMED_ITEMS) {
+                Identifier to = GadomancyAwakened.id(pair[1]);
+                registry.addAlias(GadomancyAwakened.id(pair[0]), to);
+                registry.addAlias(GadomancyAwakened.legacyId(pair[0]), to);
             }
         }
         if (count > 0) {

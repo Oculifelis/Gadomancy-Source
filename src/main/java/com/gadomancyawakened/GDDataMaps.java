@@ -6,6 +6,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
@@ -33,8 +37,7 @@ public final class GDDataMaps {
 
     /**
      * Vis a wand pays to form a multiblock, keyed by the block clicked: the Aura Pylon, the Essentia Compressor and the
-     * Node Manipulator. The Portal Focus entry is the Node Manipulator's cost when a Portal Focus sits on it. A block with
-     * no entry forms for free.
+     * Node Manipulator. A block with no entry forms for free.
      */
     public static final DataMapType<Block, Map<ResourceKey<IAspect>, Integer>> FORM_COST = DataMapType.builder(
             GadomancyAwakened.id("form_cost"), Registries.BLOCK, CoreSource.AMOUNTS).build();
@@ -42,6 +45,87 @@ public final class GDDataMaps {
     public static Map<ResourceKey<IAspect>, Integer> formCost(Block block) {
         Map<ResourceKey<IAspect>, Integer> cost = block.builtInRegistryHolder().getData(FORM_COST);
         return cost == null ? Map.of() : cost;
+    }
+
+    /**
+     * Blocks a Rift Key can be used on, with the vis a wand pays to tear the rift open. Only blocks listed here are
+     * eldritch-touched enough to hold a rift.
+     */
+    public record RiftAnchor(Map<ResourceKey<IAspect>, Integer> cost) {
+        public static final Codec<RiftAnchor> CODEC = RecordCodecBuilder.create(i -> i.group(
+                CoreSource.AMOUNTS.fieldOf("cost").forGetter(RiftAnchor::cost)).apply(i, RiftAnchor::new));
+    }
+
+    public static final DataMapType<Block, RiftAnchor> RIFT_ANCHOR = DataMapType.builder(GadomancyAwakened.id("rift_anchor"),
+            Registries.BLOCK, RiftAnchor.CODEC).build();
+
+    /**
+     * Items that work as a Node Manipulator lens: the least each primal must hold before it works, how long one change
+     * takes, and which node outcomes it may roll (none listed means all of them).
+     */
+    public record ManipulatorLens(int minStore, int workTicks, List<Identifier> outcomes) {
+        public static final Codec<ManipulatorLens> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 120).optionalFieldOf("min_store", 70).forGetter(ManipulatorLens::minStore),
+                Codec.intRange(20, 72000).optionalFieldOf("work_ticks", 300).forGetter(ManipulatorLens::workTicks),
+                Identifier.CODEC.listOf().optionalFieldOf("outcomes", List.of()).forGetter(ManipulatorLens::outcomes))
+                .apply(i, ManipulatorLens::new));
+    }
+
+    public static final DataMapType<Item, ManipulatorLens> MANIPULATOR_LENS = DataMapType.builder(GadomancyAwakened.id("manipulator_lens"),
+            Registries.ITEM, ManipulatorLens.CODEC).synced(ManipulatorLens.CODEC, false).build();
+
+    public static Optional<ManipulatorLens> lens(net.minecraft.world.item.ItemStack stack) {
+        return Optional.ofNullable(stack.typeHolder().getData(MANIPULATOR_LENS));
+    }
+
+    /**
+     * Jar tiers: how much essentia a Gadomancy jar block holds, and whether it voids what does not fit (as the void jar
+     * does). The Remote, Thaumium Remote and Void Remote Jars read this.
+     */
+    public record JarTier(int capacity, boolean voids) {
+        public static final Codec<JarTier> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(1, 1_000_000).fieldOf("capacity").forGetter(JarTier::capacity),
+                Codec.BOOL.optionalFieldOf("voids", false).forGetter(JarTier::voids)).apply(i, JarTier::new));
+    }
+
+    public static final DataMapType<Block, JarTier> JAR_TIER = DataMapType.builder(GadomancyAwakened.id("jar_tier"),
+            Registries.BLOCK, JarTier.CODEC).synced(JarTier.CODEC, false).build();
+
+    /**
+     * Node Stabiliser upkeep: how much Ordo it pays each period, how long a period lasts in ticks, and how much Ordo
+     * it can hold.
+     */
+    public record Stabiliser(int ordoPerPeriod, int capacity, int periodTicks) {
+        public static final Codec<Stabiliser> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.intRange(0, 1024).optionalFieldOf("ordo_per_period", 1).forGetter(Stabiliser::ordoPerPeriod),
+                Codec.intRange(1, 4096).optionalFieldOf("capacity", 16).forGetter(Stabiliser::capacity),
+                Codec.intRange(20, 720000).optionalFieldOf("period_ticks", 1200).forGetter(Stabiliser::periodTicks))
+                .apply(i, Stabiliser::new));
+    }
+
+    public static final DataMapType<Block, Stabiliser> NODE_STABILISER = DataMapType.builder(GadomancyAwakened.id("node_stabiliser"),
+            Registries.BLOCK, Stabiliser.CODEC).build();
+
+    /**
+     * Aura Pylon upgrades, slotted into the core under the peak: multipliers on the aura's reach ({@code range}), on
+     * how fast it burns essentia ({@code use}) and on the time between pulses ({@code interval}; 0.5 pulses twice as
+     * often).
+     */
+    public record AuraUpgrade(float range, float use, float interval) {
+        public static final Codec<AuraUpgrade> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.floatRange(0.1f, 8f).optionalFieldOf("range", 1f).forGetter(AuraUpgrade::range),
+                Codec.floatRange(0f, 16f).optionalFieldOf("use", 1f).forGetter(AuraUpgrade::use),
+                Codec.floatRange(0.05f, 16f).optionalFieldOf("interval", 1f).forGetter(AuraUpgrade::interval))
+                .apply(i, AuraUpgrade::new));
+
+        public static final AuraUpgrade NONE = new AuraUpgrade(1f, 1f, 1f);
+    }
+
+    public static final DataMapType<Item, AuraUpgrade> AURA_UPGRADE = DataMapType.builder(GadomancyAwakened.id("aura_upgrade"),
+            Registries.ITEM, AuraUpgrade.CODEC).synced(AuraUpgrade.CODEC, false).build();
+
+    public static Optional<AuraUpgrade> auraUpgrade(net.minecraft.world.item.ItemStack stack) {
+        return stack.isEmpty() ? Optional.empty() : Optional.ofNullable(stack.typeHolder().getData(AURA_UPGRADE));
     }
 
     private GDDataMaps() {
@@ -52,6 +136,11 @@ public final class GDDataMaps {
             event.register(KNOWLEDGE);
             event.register(AURA_CORE_SOURCE);
             event.register(FORM_COST);
+            event.register(RIFT_ANCHOR);
+            event.register(MANIPULATOR_LENS);
+            event.register(JAR_TIER);
+            event.register(NODE_STABILISER);
+            event.register(AURA_UPGRADE);
         });
     }
 }

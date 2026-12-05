@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 5
+    }
+  ],
+  "catalyst": "thaumaturge:seal_blank",
+  "research": {
+    "entry": "gadomancyawakened:golem_courier"
+  },
+  "result": {
+    "id": "gadomancyawakened:seal_courier"
+  }
+}

@@ -1,7 +1,10 @@
 package com.gadomancyawakened.block;
 
 import com.gadomancyawakened.GDRegistry;
+import java.lang.ref.WeakReference;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -32,42 +35,81 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
 
     private final Slots handler = new Slots();
 
+    // Overlapping droppers must see the same pending extraction from an item entity.
+    private static final Map<ItemEntity, EntitySlot> WORLD_SLOTS = new WeakHashMap<>();
+
+    private static final class EntitySlot extends ItemStacksResourceHandler {
+        private final WeakReference<ItemEntity> entity;
+        private ItemStack observed = ItemStack.EMPTY;
+
+        EntitySlot(ItemEntity entity) {
+            super(1);
+            this.entity = new WeakReference<>(entity);
+        }
+
+        void refresh(ItemStack actual) {
+            // During a transaction the entity still has its last committed stack.
+            if (!ItemStack.matches(observed, actual)) {
+                observed = actual.copy();
+                stacks.set(0, observed);
+            }
+        }
+
+        @Override
+        protected void onContentsChanged(int index, ItemStack before) {
+            ItemEntity item = entity.get();
+            if (item != null && item.isAlive()) {
+                observed = stacks.get(0).copy();
+                if (observed.isEmpty()) item.discard();
+                else item.setItem(observed.copy());
+            }
+        }
+    }
+
     private final class Slots extends ItemStacksResourceHandler {
         Slots() {
             super(SLOTS);
         }
 
-        ItemStack raw(int index) {
-            return stacks.get(index);
+        private @Nullable EntitySlot worldSlot(int index) {
+            ItemEntity item = bound[index];
+            if (item == null || !item.isAlive()) return null;
+            EntitySlot slot = WORLD_SLOTS.computeIfAbsent(item, EntitySlot::new);
+            slot.refresh(item.getItem());
+            return slot;
         }
 
         @Override
         public ItemResource getResource(int index) {
-            refresh(index);
-            return super.getResource(index);
+            EntitySlot slot = worldSlot(index);
+            return slot == null ? super.getResource(index) : slot.getResource(0);
         }
 
         @Override
         public long getAmountAsLong(int index) {
-            refresh(index);
-            return super.getAmountAsLong(index);
+            EntitySlot slot = worldSlot(index);
+            return slot == null ? super.getAmountAsLong(index) : slot.getAmountAsLong(0);
         }
 
         @Override
-        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            refresh(index);
-            return super.insert(index, resource, amount, transaction);
+        public int insert(int index, ItemResource resource, int amount, TransactionContext tx) {
+            EntitySlot slot = worldSlot(index);
+            return slot == null ? super.insert(index, resource, amount, tx) : slot.insert(0, resource, amount, tx);
         }
 
         @Override
-        public int extract(int index, ItemResource resource, int amount, TransactionContext transaction) {
-            refresh(index);
-            return super.extract(index, resource, amount, transaction);
+        public int extract(int index, ItemResource resource, int amount, TransactionContext tx) {
+            EntitySlot slot = worldSlot(index);
+            return slot == null ? super.extract(index, resource, amount, tx) : slot.extract(0, resource, amount, tx);
         }
 
         @Override
-        protected void onContentsChanged(int index, ItemStack previousContents) {
-            applyToWorld(index, stacks.get(index));
+        protected void onContentsChanged(int index, ItemStack before) {
+            ItemStack inserted = stacks.get(index);
+            if (!inserted.isEmpty()) {
+                bound[index] = drop(inserted);
+                stacks.set(index, ItemStack.EMPTY);
+            }
         }
     }
 
@@ -93,47 +135,6 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
         return AABB.ofSize(centre, 3, 3, 3);
     }
 
-    /** Brings one slot back in line with its item entity, which may have been picked up or merged since. */
-    private void refresh(int index) {
-        ItemEntity entity = bound[index];
-        if (entity == null) {
-            return;
-        }
-        if (entity.isRemoved() || entity.getItem().isEmpty()) {
-            bound[index] = null;
-            setSlot(index, ItemStack.EMPTY);
-        } else if (!ItemStack.matches(entity.getItem(), handler.raw(index))) {
-            setSlot(index, entity.getItem());
-        }
-    }
-
-    private void setSlot(int index, ItemStack stack) {
-        handler.set(index, stack.isEmpty() ? ItemResource.EMPTY : ItemResource.of(stack), stack.getCount());
-    }
-
-    /** A committed change to a slot: shrink, grow or remove its item entity, or drop a new one out of the face. */
-    private void applyToWorld(int index, ItemStack now) {
-        if (level == null || level.isClientSide()) {
-            return;
-        }
-        ItemEntity entity = bound[index];
-        boolean alive = entity != null && !entity.isRemoved();
-        if (now.isEmpty()) {
-            if (alive) {
-                entity.discard();
-            }
-            bound[index] = null;
-        } else if (alive && ItemStack.isSameItemSameComponents(entity.getItem(), now)) {
-            entity.setItem(now.copy());
-        } else {
-            if (alive) {
-                entity.discard();
-            }
-            bound[index] = drop(now.copy());
-        }
-        setChanged();
-    }
-
     private ItemEntity drop(ItemStack stack) {
         Direction side = facing();
         Vec3 at = Vec3.atCenterOf(worldPosition).add(side.getStepX() * 0.5, side.getStepY() * 0.5 - 0.25, side.getStepZ() * 0.5);
@@ -151,7 +152,6 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
             ItemEntity entity = i < ENTITY_SLOTS && i < found.size() ? found.get(i) : null;
             be.bound[i] = entity;
             ItemStack stack = entity == null ? ItemStack.EMPTY : entity.getItem();
-            be.setSlot(i, stack);
             if (!stack.isEmpty()) {
                 fill += stack.getCount() / (float) stack.getMaxStackSize();
             }

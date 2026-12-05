@@ -1,0 +1,17 @@
+{
+  "first": "thaumaturge:cognitio",
+  "second": "thaumaturge:auram",
+  "distance": 8,
+  "interval": 40,
+  "actions": [
+    {
+      "type": "knowledge",
+      "chance": 0.05,
+      "category": "thaumaturge:auromancy"
+    },
+    {
+      "type": "wand_vis",
+      "amount": 3
+    }
+  ]
+}

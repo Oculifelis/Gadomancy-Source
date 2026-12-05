@@ -77,8 +77,16 @@ public final class GDRegistry {
             p -> p.mapColor(MapColor.NONE).strength(0.3f).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 0));
     public static final DeferredItem<RemoteJarItem> REMOTE_JAR_ITEM = item("remote_jar",
             p -> new RemoteJarItem(REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.UNCOMMON).useBlockDescriptionPrefix()));
+    public static final DeferredBlock<RemoteJarBlock> THAUMIUM_REMOTE_JAR = BLOCKS.registerBlock("thaumium_remote_jar", RemoteJarBlock::new,
+            p -> p.mapColor(MapColor.NONE).strength(0.6f).sound(SoundType.GLASS).noOcclusion());
+    public static final DeferredItem<RemoteJarItem> THAUMIUM_REMOTE_JAR_ITEM = item("thaumium_remote_jar",
+            p -> new RemoteJarItem(THAUMIUM_REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.UNCOMMON).useBlockDescriptionPrefix()));
+    public static final DeferredBlock<RemoteJarBlock> VOID_REMOTE_JAR = BLOCKS.registerBlock("void_remote_jar", RemoteJarBlock::new,
+            p -> p.mapColor(MapColor.NONE).strength(0.8f).sound(SoundType.GLASS).noOcclusion());
+    public static final DeferredItem<RemoteJarItem> VOID_REMOTE_JAR_ITEM = item("void_remote_jar",
+            p -> new RemoteJarItem(VOID_REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.RARE).useBlockDescriptionPrefix()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> REMOTE_JAR_BE = BLOCK_ENTITIES.register("remote_jar",
-            () -> new BlockEntityType<>(GDJarBlockEntity::remote, REMOTE_JAR.get()));
+            () -> new BlockEntityType<>(GDJarBlockEntity::remote, REMOTE_JAR.get(), THAUMIUM_REMOTE_JAR.get(), VOID_REMOTE_JAR.get()));
 
     /** Sticky jars are placed by sticky jar items, never on their own, so the block has no item. */
     public static final DeferredBlock<StickyJarBlock> STICKY_JAR = BLOCKS.registerBlock("sticky_jar", StickyJarBlock::new,
@@ -91,10 +99,25 @@ public final class GDRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockProtectorBlockEntity>> BLOCK_PROTECTOR_BE = BLOCK_ENTITIES.register("block_protector",
             () -> new BlockEntityType<>(BlockProtectorBlockEntity::new, BLOCK_PROTECTOR.get()));
 
+    public static final DeferredBlock<com.gadomancyawakened.node.NodeStabiliserBlock> NODE_STABILISER = block("node_stabiliser",
+            com.gadomancyawakened.node.NodeStabiliserBlock::new,
+            p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gadomancyawakened.node.NodeStabiliserBlockEntity>> NODE_STABILISER_BE =
+            BLOCK_ENTITIES.register("node_stabiliser", () -> new BlockEntityType<>(com.gadomancyawakened.node.NodeStabiliserBlockEntity::new, NODE_STABILISER.get()));
+
     public static final DeferredBlock<EssentiaCompressorBlock> ESSENTIA_COMPRESSOR = block("essentia_compressor", EssentiaCompressorBlock::new,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(4.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EssentiaCompressorBlockEntity>> ESSENTIA_COMPRESSOR_BE = BLOCK_ENTITIES.register("essentia_compressor",
             () -> new BlockEntityType<>(EssentiaCompressorBlockEntity::new, ESSENTIA_COMPRESSOR.get()));
+    public static final DeferredBlock<com.gadomancyawakened.machine.CompressorPortBlock> COMPRESSOR_INPUT_PORT = block("compressor_input_port",
+            com.gadomancyawakened.machine.CompressorPortBlock::input,
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredBlock<com.gadomancyawakened.machine.CompressorPortBlock> COMPRESSOR_OUTPUT_PORT = block("compressor_output_port",
+            com.gadomancyawakened.machine.CompressorPortBlock::output,
+            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gadomancyawakened.machine.CompressorPortBlockEntity>> COMPRESSOR_PORT_BE =
+            BLOCK_ENTITIES.register("compressor_port", () -> new BlockEntityType<>(com.gadomancyawakened.machine.CompressorPortBlockEntity::new,
+                    COMPRESSOR_INPUT_PORT.get(), COMPRESSOR_OUTPUT_PORT.get()));
     public static final DeferredItem<VoidElementItem> VOID_ELEMENT = item("void_element",
             p -> new VoidElementItem(p.stacksTo(1).rarity(Rarity.EPIC)));
 
@@ -116,6 +139,8 @@ public final class GDRegistry {
             p -> new ArcanePackageItem(p.stacksTo(1)));
     public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE_ESSENTIA = ITEMS.registerItem("arcane_package_essentia",
             p -> new ArcanePackageItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gadomancyawakened.machine.EssentiaPackageItem> ESSENTIA_PACKAGE = ITEMS.registerItem("essentia_package",
+            p -> new com.gadomancyawakened.machine.EssentiaPackageItem(p.stacksTo(1)));
 
     public static final DeferredItem<AuraCoreItem> AURA_CORE = item("aura_core", p -> new AuraCoreItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
 
@@ -128,10 +153,15 @@ public final class GDRegistry {
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(4.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NodeManipulatorBlockEntity>> NODE_MANIPULATOR_BE = BLOCK_ENTITIES.register("node_manipulator",
             () -> new BlockEntityType<>(NodeManipulatorBlockEntity::new, NODE_MANIPULATOR.get()));
-    public static final DeferredBlock<NodeManipulatorBlock.Focus> RANDOMIZATION_FOCUS = block("randomization_focus", NodeManipulatorBlock.Focus::new,
-            p -> p.mapColor(MapColor.COLOR_PURPLE).strength(2.0f).sound(SoundType.STONE).noOcclusion().lightLevel(s -> 6));
-    public static final DeferredBlock<NodeManipulatorBlock.Focus> PORTAL_FOCUS = block("portal_focus", NodeManipulatorBlock.Focus::new,
-            p -> p.mapColor(MapColor.COLOR_BLACK).strength(2.0f).sound(SoundType.STONE).noOcclusion().lightLevel(s -> 4));
+    /** Aura Pylon upgrades; their multipliers are in the aura_upgrade item data map. */
+    public static final DeferredItem<Item> REACH_LENS = item("reach_lens", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> QUICKENING_COIL = item("quickening_coil", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> THRIFT_BAND = item("thrift_band", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    /** Lenses for the Node Manipulator; what each one does is in the manipulator_lens item data map. */
+    public static final DeferredItem<Item> RANDOMIZATION_LENS = item("randomization_lens",
+            p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<com.gadomancyawakened.node.RiftKeyItem> RIFT_KEY = item("rift_key",
+            p -> new com.gadomancyawakened.node.RiftKeyItem(p.stacksTo(16).rarity(Rarity.RARE)));
 
     public static final DeferredBlock<AuraPylonBlock> AURA_PYLON = block("aura_pylon", AuraPylonBlock::new,
             p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion());
@@ -191,11 +221,13 @@ public final class GDRegistry {
         event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_DROPPER_BE.get(), (be, side) -> be.handler());
         for (BlockEntityType<GDJarBlockEntity> jar : List.of(REMOTE_JAR_BE.get(), STICKY_JAR_BE.get())) {
             event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, jar, (be, side) -> be);
-            event.registerBlockEntity(EssentiaCapabilities.STORAGE, jar, (be, side) -> be.storage(side));
+            event.registerBlockEntity(EssentiaCapabilities.STORAGE, jar, (be, side) -> side == null ? null : be.storage(side));
         }
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BLOCK_PROTECTOR_BE.get(), (be, side) -> be);
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, NODE_STABILISER_BE.get(), (be, side) -> be);
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ESSENTIA_COMPRESSOR_BE.get(), (be, side) -> be);
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, KNOWLEDGE_BOOK_BE.get(), (be, side) -> be);
+        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, COMPRESSOR_PORT_BE.get(), (be, side) -> be);
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ARCANE_PACKAGER_BE.get(), (be, side) -> be);
         event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, AURA_PYLON_BE.get(), (be, side) -> be);
         event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_PACKAGER_BE.get(),

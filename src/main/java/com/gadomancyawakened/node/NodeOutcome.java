@@ -22,7 +22,7 @@ import net.minecraft.util.StringRepresentable;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One possible result of a Randomization Focus run, read from {@code data/<ns>/gadomancyawakened/node_outcome/*.json}:
+ * One possible result of a Node Manipulator run, read from {@code data/<ns>/gadomancyawakened/node_outcome/*.json}:
  * what it does, its weight, and whether it is good or bad for the node (a better-fed manipulator skips more bad
  * ones). Shipped files carry Gadomancy 1.5.17's weights. {@code switch_type} reads its own type weights.
  */

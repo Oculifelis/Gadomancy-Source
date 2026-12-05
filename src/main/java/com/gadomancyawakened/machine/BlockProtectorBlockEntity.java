@@ -22,7 +22,7 @@ import org.jspecify.annotations.Nullable;
  * power it gets: growing costs 1 Ordo and then pauses for (16 - range) cycles, holding costs 1 Ordo a cycle, and
  * running dry or losing power shrinks it by one. Values as in Gadomancy 1.5.17.
  */
-public class BlockProtectorBlockEntity extends BlockEntity implements IEssentiaTransport {
+public class BlockProtectorBlockEntity extends BlockEntity implements MachineEssentiaTransport {
     public static final int CAPACITY = 8;
     private static final int SUCTION = 64;
 
@@ -140,11 +140,13 @@ public class BlockProtectorBlockEntity extends BlockEntity implements IEssentiaT
     }
 
     @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        return face == Direction.DOWN && type.is(TTAspects.ORDO) ? Math.max(0, CAPACITY - ordo) : 0;
+    }
+
+    @Override
     public int addEssentia(Holder<IAspect> type, int amount, Direction face) {
-        if (face != Direction.DOWN || !type.is(TTAspects.ORDO)) {
-            return 0;
-        }
-        int added = Math.min(amount, CAPACITY - ordo);
+        int added = Math.max(0, Math.min(amount, spaceFor(type, face)));
         ordo += added;
         if (added > 0) {
             setChanged();

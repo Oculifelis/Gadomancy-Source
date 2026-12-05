@@ -1,0 +1,9 @@
+{
+  "values": {
+    "gadomancyawakened:node_stabiliser": {
+      "ordo_per_period": 1,
+      "period_ticks": 1200,
+      "capacity": 16
+    }
+  }
+}

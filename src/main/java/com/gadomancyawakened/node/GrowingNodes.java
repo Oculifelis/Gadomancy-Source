@@ -92,6 +92,7 @@ public final class GrowingNodes {
     }
 
     private static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel)) return;
         for (BlockEntity be : event.getChunk().getBlockEntities().values()) {
             if (be instanceof BlockEntityNode node && node.hasData(GROWING)) {
                 LOADED.add(node);
@@ -120,6 +121,9 @@ public final class GrowingNodes {
 
     private static void tick(ServerLevel level, BlockEntityNode node) {
         BlockPos pos = node.getBlockPos();
+        if (NodeStabiliserBlockEntity.holds(level, pos)) {
+            return;
+        }
         Vec3 centre = Vec3.atCenterOf(pos);
         long t = level.getGameTime();
         // Vortex: draw in vis crystals and eat those that arrive.
@@ -161,7 +165,8 @@ public final class GrowingNodes {
             BlockPos p = pos.offset(level.getRandom().nextInt(8) - level.getRandom().nextInt(8),
                     level.getRandom().nextInt(8) - level.getRandom().nextInt(8), level.getRandom().nextInt(8) - level.getRandom().nextInt(8));
             if (!p.equals(pos) && level.getBlockEntity(p) instanceof BlockEntityNode prey
-                    && prey.capacity().totalAmount() <= node.capacity().totalAmount()) {
+                    && prey.capacity().totalAmount() <= node.capacity().totalAmount()
+                    && !com.gadomancyawakened.golem.NodeWardenBehavior.warded(level, p)) {
                 node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.of(p)));
             }
             return;
@@ -170,6 +175,11 @@ public final class GrowingNodes {
             return;
         }
         BlockPos at = s.prey().get();
+        if (com.gadomancyawakened.golem.NodeWardenBehavior.warded(level, at)) {
+            // A golem stands watch over the prey: the hunt breaks off.
+            node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.empty()));
+            return;
+        }
         if (!(level.getBlockEntity(at) instanceof BlockEntityNode prey) || prey.capacity().isEmpty()) {
             node.setData(GROWING, new State(s.saturation(), s.unhappiness(), s.last(), s.row(), s.saturated(), Optional.empty()));
             if (level.getBlockEntity(at) instanceof BlockEntityNode) {
@@ -189,6 +199,9 @@ public final class GrowingNodes {
 
     /** One point of an aspect reaches the node: refill, then maybe grow, as the original's accept check allows. */
     private static void feed(ServerLevel level, BlockEntityNode node, Holder<IAspect> aspect, float weight) {
+        if (NodeStabiliserBlockEntity.holds(level, node.getBlockPos())) {
+            return;
+        }
         State s = node.getData(GROWING);
         String k = key(aspect);
         AspectList now = node.getAspects();

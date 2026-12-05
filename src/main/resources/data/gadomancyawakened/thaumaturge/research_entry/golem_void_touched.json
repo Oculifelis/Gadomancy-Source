@@ -1,0 +1,52 @@
+{
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.golem_void_touched.title",
+  "parents": [
+    "gadomancyawakened:golem_silverwood",
+    "thaumaturge:mat_stud_void"
+  ],
+  "column": 0,
+  "row": -3,
+  "icons": [
+    "gadomancyawakened:void_element"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.golem_void_touched.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.golem_void_touched.stage_1",
+      "recipes": []
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 6
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "hidden"
+  ]
+}

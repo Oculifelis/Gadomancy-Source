@@ -312,7 +312,7 @@ public interface AuraAction {
                 ItemStack wand = p.getMainHandItem();
                 if (wand.getItem() instanceof ItemWand) {
                     for (var aspect : com.gadomancyawakened.node.NodeManipulatorBlockEntity.PRIMALS) {
-                        WandVisHelper.topUpCentivis(wand, aspect, amount, false);
+                        WandVisHelper.topUpCentivis(wand, aspect, amount, true);
                     }
                 }
             }

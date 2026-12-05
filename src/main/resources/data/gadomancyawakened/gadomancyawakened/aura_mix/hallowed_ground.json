@@ -1,0 +1,24 @@
+{
+  "first": "thaumaturge:lux",
+  "second": "thaumaturge:spiritus",
+  "distance": 8,
+  "interval": 8,
+  "actions": [
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:weakness",
+      "amplifier": 1,
+      "add": 8,
+      "cap": 400,
+      "targets": "undead"
+    },
+    {
+      "type": "mob_effect",
+      "effect": "minecraft:slowness",
+      "amplifier": 1,
+      "add": 8,
+      "cap": 400,
+      "targets": "undead"
+    }
+  ]
+}

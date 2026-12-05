@@ -1,0 +1,32 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 4
+    }
+  ],
+  "key": {
+    "T": "thaumaturge:ingot_thaumium",
+    "M": "thaumaturge:mechanism_simple",
+    "P": "thaumaturge:tube_valve",
+    "J": "thaumaturge:jar_normal"
+  },
+  "pattern": [
+    "TMT",
+    "PJP",
+    "TMT"
+  ],
+  "research": {
+    "entry": "gadomancyawakened:compressor_ports",
+    "stage": 0
+  },
+  "result": {
+    "id": "gadomancyawakened:compressor_output_port"
+  },
+  "vis": 40
+}

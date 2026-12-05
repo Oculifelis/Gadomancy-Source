@@ -1,0 +1,11 @@
+{
+  "type": "thaumaturge:single_boss",
+  "announcement": {
+    "translate": "encounter.gadomancyawakened.keeper.announce"
+  },
+  "entity": "gadomancyawakened:eldritch_keeper",
+  "name": {
+    "translate": "encounter.gadomancyawakened.keeper.name"
+  },
+  "reward": "gadomancyawakened:labyrinth/reward/keeper"
+}

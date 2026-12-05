@@ -9,7 +9,8 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -39,7 +40,7 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
  * one time in three. Numbers from Gadomancy 1.5.17's FamiliarController.
  */
 public class EtherealFamiliarItem extends Item implements ICurioItem {
-    private static final Map<UUID, Integer> COOLDOWNS = new HashMap<>();
+    private static final Map<Player, Integer> COOLDOWNS = new WeakHashMap<>();
 
     public EtherealFamiliarItem(Properties properties) {
         super(properties);
@@ -61,15 +62,19 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
             Vec3 at = player.position().add(Math.cos(a) * 0.8, 1.9, Math.sin(a) * 0.8);
             level.sendParticles(new DustParticleOptions(colour, 0.8F), at.x, at.y, at.z, 1, 0, 0, 0, 0);
         }
-        int cool = COOLDOWNS.getOrDefault(player.getUUID(), 0);
+        int cool = COOLDOWNS.getOrDefault(player, 0);
         if (cool > 0) {
-            COOLDOWNS.put(player.getUUID(), cool - 1);
+            COOLDOWNS.put(player, cool - 1);
             return;
         }
-        attack(level, player, data, at -> { });
+        attack(level, player, data, (target, dealt) -> onStrike(level, player, target, dealt));
     }
 
-    private static void attack(ServerLevel level, Player player, FamiliarData data, Consumer<LivingEntity> after) {
+    /** Called for each mob the wisp hurts, with the damage dealt. The Eldritch Familiar heals its wearer here. */
+    protected void onStrike(ServerLevel level, Player player, LivingEntity target, float damage) {
+    }
+
+    private static void attack(ServerLevel level, Player player, FamiliarData data, BiConsumer<LivingEntity, Float> after) {
         int dmg = data.level(Augment.DAMAGE);
         int range = data.level(Augment.RANGE);
         int speed = data.level(Augment.SPEED);
@@ -96,12 +101,12 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
         }
         Map<ResourceKey<IAspect>, Integer> cost = cost(data);
         boolean free = cost.isEmpty() || player.isCreative();
-        if (!free && !WandVisHelper.consumeSpecificFromHotbar(player, cost, true)) {
+        if (!free && !WandVisHelper.consumeSpecificFromHotbar(player, cost, level.getRandom().nextInt(3) == 0)) {
             return;
         }
         found.sort(Comparator.comparingDouble(player::distanceToSqr));
         for (LivingEntity target : found.subList(0, Math.min(targets, found.size()))) {
-            target.hurtServer(level, level.damageSources().indirectMagic(player, player), Math.max(0.1F, damage));
+            boolean hurt = target.hurtServer(level, level.damageSources().indirectMagic(player, player), Math.max(0.1F, damage));
             onHit(level, player, target, element, el);
             Vec3 from = player.position().add(0, 1.9, 0);
             Vec3 to = target.position().add(0, target.getBbHeight() / 2, 0);
@@ -109,13 +114,12 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
                 Vec3 p = from.lerp(to, i / 8.0);
                 level.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0, 0, 0, 0);
             }
-            after.accept(target);
+            if (hurt) {
+                after.accept(target, Math.max(0.1F, damage));
+            }
         }
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.6F);
-        if (!free && level.getRandom().nextInt(3) == 0) {
-            WandVisHelper.consumeSpecificFromHotbar(player, cost, false);
-        }
-        COOLDOWNS.put(player.getUUID(), cooldown);
+        COOLDOWNS.put(player, cooldown);
     }
 
     private static Map<ResourceKey<IAspect>, Integer> cost(FamiliarData data) {

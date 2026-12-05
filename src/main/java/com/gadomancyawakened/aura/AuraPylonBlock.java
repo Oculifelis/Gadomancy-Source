@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Aura Pylon: three pylons with a Pylon Peak on top, struck on the peak with a wand (150 of each primal), form one
- * pylon. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and runs the effects).
+ * pylon. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and upgrade and runs the effects).
  */
 public class AuraPylonBlock extends BaseEntityBlock {
     public static final MapCodec<AuraPylonBlock> CODEC = simpleCodec(AuraPylonBlock::new);
@@ -79,7 +79,7 @@ public class AuraPylonBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(wand, player, GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()), false, false)) {
+        if (!WandVisHelper.payCosts(wand, player, GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()), true, false)) {
             player.sendOverlayMessage(Component.translatable("gadomancyawakened.pylon.no_vis"));
             return InteractionResult.FAIL;
         }
@@ -182,6 +182,17 @@ public class AuraPylonBlock extends BaseEntityBlock {
         protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
             InteractionResult r = tryForm(stack, level, pos, player);
+            if (r == InteractionResult.PASS && GDDataMaps.auraUpgrade(stack).isPresent()
+                    && level.getBlockEntity(pos.below()) instanceof AuraPylonBlockEntity core
+                    && level.getBlockState(pos.below()).getValue(PART) == Part.CORE) {
+                if (!level.isClientSide()) {
+                    if (!core.insertUpgrade(stack)) {
+                        return InteractionResult.FAIL;
+                    }
+                    level.playSound(null, pos, SoundEvents.END_PORTAL_FRAME_FILL, SoundSource.BLOCKS, 0.6F, 1.4F);
+                }
+                return InteractionResult.SUCCESS;
+            }
             return r == InteractionResult.PASS ? super.useItemOn(stack, state, level, pos, player, hand, hit) : r;
         }
 
@@ -189,9 +200,9 @@ public class AuraPylonBlock extends BaseEntityBlock {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level.getBlockEntity(pos.below()) instanceof AuraPylonBlockEntity core) {
                 if (!level.isClientSide()) {
-                    ItemStack crystal = core.takeCrystal();
-                    if (!crystal.isEmpty()) {
-                        player.getInventory().placeItemBackInInventory(crystal);
+                    ItemStack out = player.isShiftKeyDown() ? core.takeUpgrade() : core.takeCrystal();
+                    if (!out.isEmpty()) {
+                        player.getInventory().placeItemBackInInventory(out);
                     }
                 }
                 return InteractionResult.SUCCESS;

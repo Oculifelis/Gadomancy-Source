@@ -22,11 +22,13 @@ public final class GadomancyAwakened {
     public GadomancyAwakened(IEventBus modBus, Dist dist) {
         LegacyIds.register(modBus);
         GDGolems.register(modBus); // first: its items join GDRegistry.ITEMS before that registers
+        com.gadomancyawakened.maze.GDMaze.register(modBus); // same: before GDRegistry
         GDRegistry.register(modBus);
         GDComponents.register(modBus);
         GDGolems.registerAccessories();
         GolemEvents.register();
         JarEvents.register();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.gadomancyawakened.machine.ArcanePackageItem::hideDisguisedContents);
         JarNetworks.register();
         GDDataMaps.register(modBus);
         com.gadomancyawakened.machine.Protectors.register();
@@ -38,6 +40,9 @@ public final class GadomancyAwakened {
         modBus.addListener((net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry event) ->
                 event.dataPackRegistry(com.gadomancyawakened.aura.AuraEffect.REGISTRY_KEY, com.gadomancyawakened.aura.AuraEffect.CODEC,
                         com.gadomancyawakened.aura.AuraEffect.CODEC));
+        modBus.addListener((net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry event) ->
+                event.dataPackRegistry(com.gadomancyawakened.aura.AuraMix.REGISTRY_KEY, com.gadomancyawakened.aura.AuraMix.CODEC,
+                        com.gadomancyawakened.aura.AuraMix.CODEC));
         com.gadomancyawakened.aura.LightWards.register();
         SelfTest.register();
         com.gadomancyawakened.effect.GDEffects.register(modBus);

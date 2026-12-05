@@ -1,13 +1,13 @@
 package com.gadomancyawakened.jar;
 
 import com.gadomancyawakened.GDComponents;
+import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.content.essentia.jar.AbstractBlockEntityJar;
-import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,10 +26,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * A Thaumaturge jar with Gadomancy's extras: an optional remote network id (Remote Jar) and, for sticky jars, a mount
  * face. A sticky jar's "bottom" is the face it is stuck to, so tube faces are turned round to match, and it pulls from
- * whatever sits at its mouth instead of from above. Void sticky jars keep the void jar's overflow rules.
+ * whatever sits at its mouth instead of from above. Void sticky jars and voiding jar tiers keep the void jar's overflow rules; a
+ * jar_tier data map entry sets the capacity.
  */
 public class GDJarBlockEntity extends AbstractBlockEntityJar {
-    private static final int VOID_CAPACITY = 250;
     private static final int PULL_PERIOD = 5;
 
     private @Nullable UUID network;
@@ -62,6 +62,22 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     private JarKind kind() {
         BlockState state = getBlockState();
         return state.hasProperty(StickyJarBlock.KIND) ? state.getValue(StickyJarBlock.KIND) : JarKind.REMOTE;
+    }
+
+    private GDDataMaps.@Nullable JarTier tier() {
+        return getBlockState().typeHolder().getData(GDDataMaps.JAR_TIER);
+    }
+
+    /** Void jars, sticky or a tier marked voids, take everything that matches and lose what does not fit. */
+    private boolean voids() {
+        GDDataMaps.JarTier tier = tier();
+        return tier != null ? tier.voids() : kind() == JarKind.VOID;
+    }
+
+    @Override
+    public int capacity() {
+        GDDataMaps.JarTier tier = tier();
+        return tier != null ? tier.capacity() : super.capacity();
     }
 
     private Direction mount() {
@@ -104,19 +120,20 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
             return;
         }
         Holder<IAspect> type = source.getEssentiaType(from);
-        if (type != null && accepts(type) && source.takeEssentia(type, 1, from) == 1) {
+        if (type != null && accepts(type) && (amount() == 0 || type.is(aspectKey()))
+                && (voids() || amount() < capacity()) && source.takeEssentia(type, 1, from) == 1) {
             fill(type, 1);
         }
     }
 
     @Override
     protected boolean shouldFillFromAbove() {
-        return mount() == Direction.DOWN && (kind() == JarKind.VOID || super.shouldFillFromAbove());
+        return mount() == Direction.DOWN && (voids() || super.shouldFillFromAbove());
     }
 
     @Override
     protected int doAddToContainer(ResourceKey<IAspect> key, int requested) {
-        if (kind() != JarKind.VOID) {
+        if (!voids()) {
             return super.doAddToContainer(key, requested);
         }
         // The void jar's rule: a matching or empty jar takes everything and voids what does not fit, sometimes leaking flux.
@@ -131,9 +148,10 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
         if (!key.equals(aspectKey()) && amount != 0) {
             return requested;
         }
-        int total = amount + requested;
-        super.doAddToContainer(key, Math.min(total, VOID_CAPACITY) - amount);
-        if (total > VOID_CAPACITY && level != null && !level.isClientSide() && level.getRandom().nextInt(250) == 0) {
+        long total = (long) amount + requested;
+        int cap = capacity();
+        super.doAddToContainer(key, Math.max(0, (int) Math.min(total, cap) - amount));
+        if (total > cap && level != null && !level.isClientSide() && level.getRandom().nextInt(250) == 0) {
             AuraHelper.addFlux(level, getBlockPos(), 1.0F);
         }
         return 0;
@@ -141,16 +159,7 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     public int storageInsertLimit(int requested) {
-        return kind() == JarKind.VOID ? requested : super.storageInsertLimit(requested);
-    }
-
-    @Override
-    public int fill(Holder<IAspect> type, int requested) {
-        if (kind() != JarKind.VOID) {
-            return super.fill(type, requested);
-        }
-        Optional<ResourceKey<IAspect>> key = type.unwrapKey();
-        return key.isEmpty() ? requested : requested - doAddToContainer(key.get(), requested);
+        return voids() ? requested : super.storageInsertLimit(requested);
     }
 
     @Override
@@ -181,6 +190,13 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     @Override
     public int takeEssentia(Holder<IAspect> type, int requested, Direction face) {
         return super.takeEssentia(type, requested, local(face));
+    }
+
+    @Override
+    public int spaceFor(Holder<IAspect> type, Direction face) {
+        if (voids() && local(face) == Direction.UP && type.unwrapKey().isPresent() && accepts(type)
+                && (amount() == 0 || type.is(aspectKey()))) return Integer.MAX_VALUE;
+        return super.spaceFor(type, local(face));
     }
 
     @Override

@@ -30,7 +30,7 @@
       "text": "research.gadomancyawakened.node_manipulator.stage_1",
       "recipes": [
         "gadomancyawakened:infusion/node_manipulator",
-        "gadomancyawakened:infusion/randomization_focus"
+        "gadomancyawakened:infusion/randomization_lens"
       ]
     }
   ],
