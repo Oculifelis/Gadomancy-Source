@@ -1,6 +1,7 @@
 package com.gadomancyawakened.maze;
 
 import com.gadomancyawakened.GDRegistry;
+import com.gadomancyawakened.GDSwitches;
 import com.gadomancyawakened.GadomancyAwakened;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -22,10 +23,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class GDMaze {
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, GadomancyAwakened.MODID);
 
-    public static final DeferredHolder<EntityType<?>, EntityType<KeeperEntity>> KEEPER = ENTITIES.register("eldritch_keeper",
-            () -> EntityType.Builder.<KeeperEntity>of(KeeperEntity::new, MobCategory.MONSTER)
+    public static final DeferredHolder<EntityType<?>, EntityType<KeeperEntity>> KEEPER = GDSwitches.idOn("eldritch_keeper")
+            ? ENTITIES.register("eldritch_keeper", () -> EntityType.Builder.<KeeperEntity>of(KeeperEntity::new, MobCategory.MONSTER)
                     .sized(0.6F, 1.95F).fireImmune().clientTrackingRange(10)
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, GadomancyAwakened.id("eldritch_keeper"))));
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, GadomancyAwakened.id("eldritch_keeper"))))
+            : DeferredHolder.create(Registries.ENTITY_TYPE, GadomancyAwakened.id("eldritch_keeper"));
 
     public static final DeferredItem<Item> KEEPERS_LENS = GDRegistry.item("keepers_lens",
             p -> new Item(p.stacksTo(1).rarity(Rarity.EPIC)));
@@ -37,6 +39,9 @@ public final class GDMaze {
 
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
+        if (!GDSwitches.idOn("eldritch_keeper")) { // isBound() is false until registration runs
+            return;
+        }
         modBus.addListener((EntityAttributeCreationEvent event) ->
                 event.put(KEEPER.get(), KeeperEntity.createKeeperAttributes().build()));
         KeepersLens.register();

@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "aura_pylon"
+      ]
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {

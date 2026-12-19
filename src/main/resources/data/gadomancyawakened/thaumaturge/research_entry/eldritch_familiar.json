@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "eldritch_familiar",
+        "ethereal_familiar"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.eldritch_familiar.title",
   "parents": [

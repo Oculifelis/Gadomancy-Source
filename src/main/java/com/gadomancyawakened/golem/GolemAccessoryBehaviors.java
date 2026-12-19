@@ -52,7 +52,7 @@ public final class GolemAccessoryBehaviors {
 
         static float limit(IGolemAPI golem) {
             LivingEntity entity = golem.asEntity();
-            boolean silverwood = golem.properties().material() == GDGolems.SILVERWOOD.get();
+            boolean silverwood = GDGolems.SILVERWOOD.isBound() && golem.properties().material() == GDGolems.SILVERWOOD.get();
             return silverwood ? entity.getMaxHealth() : (float) Math.floor(entity.getMaxHealth() / OTHER_MATERIAL_DIVISOR);
         }
 

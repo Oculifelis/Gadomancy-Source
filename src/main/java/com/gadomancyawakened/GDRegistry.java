@@ -70,44 +70,44 @@ public final class GDRegistry {
 
     public static final DeferredBlock<ArcaneDropperBlock> ARCANE_DROPPER = block("arcane_dropper", ArcaneDropperBlock::new,
             p -> p.mapColor(MapColor.STONE).strength(3.5f).sound(SoundType.STONE).requiresCorrectToolForDrops());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArcaneDropperBlockEntity>> ARCANE_DROPPER_BE = BLOCK_ENTITIES.register("arcane_dropper",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArcaneDropperBlockEntity>> ARCANE_DROPPER_BE = be("arcane_dropper",
             () -> new BlockEntityType<>(ArcaneDropperBlockEntity::new, ARCANE_DROPPER.get()));
 
-    public static final DeferredBlock<RemoteJarBlock> REMOTE_JAR = BLOCKS.registerBlock("remote_jar", RemoteJarBlock::new,
+    public static final DeferredBlock<RemoteJarBlock> REMOTE_JAR = plainBlock("remote_jar", RemoteJarBlock::new,
             p -> p.mapColor(MapColor.NONE).strength(0.3f).sound(SoundType.GLASS).noOcclusion().lightLevel(s -> 0));
     public static final DeferredItem<RemoteJarItem> REMOTE_JAR_ITEM = item("remote_jar",
             p -> new RemoteJarItem(REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.UNCOMMON).useBlockDescriptionPrefix()));
-    public static final DeferredBlock<RemoteJarBlock> THAUMIUM_REMOTE_JAR = BLOCKS.registerBlock("thaumium_remote_jar", RemoteJarBlock::new,
+    public static final DeferredBlock<RemoteJarBlock> THAUMIUM_REMOTE_JAR = plainBlock("thaumium_remote_jar", RemoteJarBlock::new,
             p -> p.mapColor(MapColor.NONE).strength(0.6f).sound(SoundType.GLASS).noOcclusion());
     public static final DeferredItem<RemoteJarItem> THAUMIUM_REMOTE_JAR_ITEM = item("thaumium_remote_jar",
             p -> new RemoteJarItem(THAUMIUM_REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.UNCOMMON).useBlockDescriptionPrefix()));
-    public static final DeferredBlock<RemoteJarBlock> VOID_REMOTE_JAR = BLOCKS.registerBlock("void_remote_jar", RemoteJarBlock::new,
+    public static final DeferredBlock<RemoteJarBlock> VOID_REMOTE_JAR = plainBlock("void_remote_jar", RemoteJarBlock::new,
             p -> p.mapColor(MapColor.NONE).strength(0.8f).sound(SoundType.GLASS).noOcclusion());
     public static final DeferredItem<RemoteJarItem> VOID_REMOTE_JAR_ITEM = item("void_remote_jar",
             p -> new RemoteJarItem(VOID_REMOTE_JAR.get(), p.stacksTo(1).rarity(Rarity.RARE).useBlockDescriptionPrefix()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> REMOTE_JAR_BE = BLOCK_ENTITIES.register("remote_jar",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> REMOTE_JAR_BE = be("remote_jar",
             () -> new BlockEntityType<>(GDJarBlockEntity::remote, REMOTE_JAR.get(), THAUMIUM_REMOTE_JAR.get(), VOID_REMOTE_JAR.get()));
 
     /** Sticky jars are placed by sticky jar items, never on their own, so the block has no item. */
-    public static final DeferredBlock<StickyJarBlock> STICKY_JAR = BLOCKS.registerBlock("sticky_jar", StickyJarBlock::new,
+    public static final DeferredBlock<StickyJarBlock> STICKY_JAR = plainBlock("sticky_jar", StickyJarBlock::new,
             p -> p.mapColor(MapColor.NONE).strength(0.3f).sound(SoundType.GLASS).noOcclusion());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> STICKY_JAR_BE = BLOCK_ENTITIES.register("sticky_jar",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> STICKY_JAR_BE = be("sticky_jar",
             () -> new BlockEntityType<>(GDJarBlockEntity::sticky, STICKY_JAR.get()));
 
     public static final DeferredBlock<BlockProtectorBlock> BLOCK_PROTECTOR = block("block_protector", BlockProtectorBlock::new,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockProtectorBlockEntity>> BLOCK_PROTECTOR_BE = BLOCK_ENTITIES.register("block_protector",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockProtectorBlockEntity>> BLOCK_PROTECTOR_BE = be("block_protector",
             () -> new BlockEntityType<>(BlockProtectorBlockEntity::new, BLOCK_PROTECTOR.get()));
 
     public static final DeferredBlock<com.gadomancyawakened.node.NodeStabiliserBlock> NODE_STABILISER = block("node_stabiliser",
             com.gadomancyawakened.node.NodeStabiliserBlock::new,
             p -> p.mapColor(MapColor.COLOR_LIGHT_GRAY).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gadomancyawakened.node.NodeStabiliserBlockEntity>> NODE_STABILISER_BE =
-            BLOCK_ENTITIES.register("node_stabiliser", () -> new BlockEntityType<>(com.gadomancyawakened.node.NodeStabiliserBlockEntity::new, NODE_STABILISER.get()));
+            be("node_stabiliser", () -> new BlockEntityType<>(com.gadomancyawakened.node.NodeStabiliserBlockEntity::new, NODE_STABILISER.get()));
 
     public static final DeferredBlock<EssentiaCompressorBlock> ESSENTIA_COMPRESSOR = block("essentia_compressor", EssentiaCompressorBlock::new,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(4.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EssentiaCompressorBlockEntity>> ESSENTIA_COMPRESSOR_BE = BLOCK_ENTITIES.register("essentia_compressor",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EssentiaCompressorBlockEntity>> ESSENTIA_COMPRESSOR_BE = be("essentia_compressor",
             () -> new BlockEntityType<>(EssentiaCompressorBlockEntity::new, ESSENTIA_COMPRESSOR.get()));
     public static final DeferredBlock<com.gadomancyawakened.machine.CompressorPortBlock> COMPRESSOR_INPUT_PORT = block("compressor_input_port",
             com.gadomancyawakened.machine.CompressorPortBlock::input,
@@ -116,42 +116,42 @@ public final class GDRegistry {
             com.gadomancyawakened.machine.CompressorPortBlock::output,
             p -> p.mapColor(MapColor.COLOR_PURPLE).strength(3.0f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.gadomancyawakened.machine.CompressorPortBlockEntity>> COMPRESSOR_PORT_BE =
-            BLOCK_ENTITIES.register("compressor_port", () -> new BlockEntityType<>(com.gadomancyawakened.machine.CompressorPortBlockEntity::new,
+            be("compressor_port", () -> new BlockEntityType<>(com.gadomancyawakened.machine.CompressorPortBlockEntity::new,
                     COMPRESSOR_INPUT_PORT.get(), COMPRESSOR_OUTPUT_PORT.get()));
     public static final DeferredItem<VoidElementItem> VOID_ELEMENT = item("void_element",
             p -> new VoidElementItem(p.stacksTo(1).rarity(Rarity.EPIC)));
 
-    public static final DeferredBlock<KnowledgeBookBlock> KNOWLEDGE_BOOK = BLOCKS.registerBlock("knowledge_book", KnowledgeBookBlock::new,
-            p -> p.mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD).noOcclusion());
+    public static final DeferredBlock<KnowledgeBookBlock> KNOWLEDGE_BOOK = plainBlock("knowledge_book", KnowledgeBookBlock::new,
+            p -> p.mapColor(MapColor.WOOD).strength(1.0f).sound(SoundType.WOOD).noOcclusion().lightLevel(s -> 8));
     public static final DeferredItem<KnowledgeBookItem> KNOWLEDGE_BOOK_ITEM = item("knowledge_book",
             p -> new KnowledgeBookItem(KNOWLEDGE_BOOK.get(), p.useBlockDescriptionPrefix()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KnowledgeBookBlockEntity>> KNOWLEDGE_BOOK_BE = BLOCK_ENTITIES.register("knowledge_book",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KnowledgeBookBlockEntity>> KNOWLEDGE_BOOK_BE = be("knowledge_book",
             () -> new BlockEntityType<>(KnowledgeBookBlockEntity::new, KNOWLEDGE_BOOK.get()));
 
     public static final DeferredBlock<ArcanePackagerBlock> ARCANE_PACKAGER = block("arcane_packager", ArcanePackagerBlock::new,
             p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArcanePackagerBlockEntity>> ARCANE_PACKAGER_BE = BLOCK_ENTITIES.register("arcane_packager",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArcanePackagerBlockEntity>> ARCANE_PACKAGER_BE = be("arcane_packager",
             () -> new BlockEntityType<>(ArcanePackagerBlockEntity::new, ARCANE_PACKAGER.get()));
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
-    public static final DeferredHolder<MenuType<?>, MenuType<ArcanePackagerMenu>> ARCANE_PACKAGER_MENU = MENUS.register("arcane_packager",
+    public static final DeferredHolder<MenuType<?>, MenuType<ArcanePackagerMenu>> ARCANE_PACKAGER_MENU = menu("arcane_packager",
             () -> new MenuType<>(ArcanePackagerMenu::new, FeatureFlags.VANILLA_SET));
-    public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE = ITEMS.registerItem("arcane_package",
+    public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE = plainItem("arcane_package",
             p -> new ArcanePackageItem(p.stacksTo(1)));
-    public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE_ESSENTIA = ITEMS.registerItem("arcane_package_essentia",
+    public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE_ESSENTIA = plainItem("arcane_package_essentia",
             p -> new ArcanePackageItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<com.gadomancyawakened.machine.EssentiaPackageItem> ESSENTIA_PACKAGE = ITEMS.registerItem("essentia_package",
+    public static final DeferredItem<com.gadomancyawakened.machine.EssentiaPackageItem> ESSENTIA_PACKAGE = plainItem("essentia_package",
             p -> new com.gadomancyawakened.machine.EssentiaPackageItem(p.stacksTo(1)));
 
     public static final DeferredItem<AuraCoreItem> AURA_CORE = item("aura_core", p -> new AuraCoreItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
 
     public static final DeferredBlock<InfusionClawBlock> INFUSION_CLAW = block("infusion_claw", InfusionClawBlock::new,
             p -> p.mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfusionClawBlockEntity>> INFUSION_CLAW_BE = BLOCK_ENTITIES.register("infusion_claw",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InfusionClawBlockEntity>> INFUSION_CLAW_BE = be("infusion_claw",
             () -> new BlockEntityType<>(InfusionClawBlockEntity::new, INFUSION_CLAW.get()));
 
     public static final DeferredBlock<NodeManipulatorBlock> NODE_MANIPULATOR = block("node_manipulator", NodeManipulatorBlock::new,
             p -> p.mapColor(MapColor.COLOR_BLACK).strength(4.0f).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NodeManipulatorBlockEntity>> NODE_MANIPULATOR_BE = BLOCK_ENTITIES.register("node_manipulator",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NodeManipulatorBlockEntity>> NODE_MANIPULATOR_BE = be("node_manipulator",
             () -> new BlockEntityType<>(NodeManipulatorBlockEntity::new, NODE_MANIPULATOR.get()));
     /** Aura Pylon upgrades; their multipliers are in the aura_upgrade item data map. */
     public static final DeferredItem<Item> REACH_LENS = item("reach_lens", p -> new Item(p.stacksTo(1).rarity(Rarity.UNCOMMON)));
@@ -165,7 +165,7 @@ public final class GDRegistry {
 
     public static final DeferredBlock<AuraPylonBlock> AURA_PYLON = block("aura_pylon", AuraPylonBlock::new,
             p -> p.mapColor(MapColor.WOOD).strength(2.5f).sound(SoundType.WOOD).noOcclusion());
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuraPylonBlockEntity>> AURA_PYLON_BE = BLOCK_ENTITIES.register("aura_pylon",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AuraPylonBlockEntity>> AURA_PYLON_BE = be("aura_pylon",
             () -> new BlockEntityType<>(AuraPylonBlockEntity::new, AURA_PYLON.get()));
     public static final DeferredBlock<AuraPylonBlock.Peak> AURA_PYLON_PEAK = block("aura_pylon_peak", AuraPylonBlock.Peak::new,
             p -> p.mapColor(MapColor.GOLD).strength(2.5f).sound(SoundType.METAL).noOcclusion().lightLevel(s -> 10));
@@ -186,7 +186,7 @@ public final class GDRegistry {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.gadomancyawakened"))
-            .icon(() -> new ItemStack(ARCANE_DROPPER.get()))
+            .icon(() -> new ItemStack(ARCANE_DROPPER.isBound() ? ARCANE_DROPPER.get().asItem() : AURA_CORE.get()))
             .displayItems((params, out) -> TAB_ITEMS.forEach(i -> out.accept(i.get())))
             .build());
 
@@ -195,16 +195,42 @@ public final class GDRegistry {
 
     private static <B extends Block> DeferredBlock<B> block(String name, Function<Block.Properties, B> factory,
                                                            UnaryOperator<Block.Properties> props) {
+        if (!GDSwitches.idOn(name)) {
+            return DeferredBlock.createBlock(GadomancyAwakened.id(name));
+        }
         DeferredBlock<B> block = BLOCKS.registerBlock(name, factory, props);
         TAB_ITEMS.add(ITEMS.registerSimpleBlockItem(block));
         return block;
     }
 
-    /** Registers an item that shows in the Gadomancy tab. */
+    /** A block with no item of its own, or whose item is registered separately. */
+    private static <B extends Block> DeferredBlock<B> plainBlock(String name, Function<Block.Properties, B> factory,
+                                                                UnaryOperator<Block.Properties> props) {
+        return GDSwitches.idOn(name) ? BLOCKS.registerBlock(name, factory, props) : DeferredBlock.createBlock(GadomancyAwakened.id(name));
+    }
+
+    /** Registers an item that shows in the Gadomancy tab, unless its startup switch is off. */
     public static <I extends Item> DeferredItem<I> item(String name, Function<Item.Properties, I> factory) {
+        if (!GDSwitches.idOn(name)) {
+            return DeferredItem.createItem(GadomancyAwakened.id(name));
+        }
         DeferredItem<I> item = ITEMS.registerItem(name, factory);
         TAB_ITEMS.add(item);
         return item;
+    }
+
+    /** An item kept out of the tab, such as a filled package. */
+    private static <I extends Item> DeferredItem<I> plainItem(String name, Function<Item.Properties, I> factory) {
+        return GDSwitches.idOn(name) ? ITEMS.registerItem(name, factory) : DeferredItem.createItem(GadomancyAwakened.id(name));
+    }
+
+    /** A switched-off block entity type gets an unbound holder: nothing registers, and isBound() reports false. */
+    private static <T extends BlockEntityType<?>> DeferredHolder<BlockEntityType<?>, T> be(String name, Supplier<T> make) {
+        return GDSwitches.idOn(name) ? BLOCK_ENTITIES.register(name, make) : DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, GadomancyAwakened.id(name));
+    }
+
+    private static <T extends MenuType<?>> DeferredHolder<MenuType<?>, T> menu(String name, Supplier<T> make) {
+        return GDSwitches.idOn(name) ? MENUS.register(name, make) : DeferredHolder.create(Registries.MENU, GadomancyAwakened.id(name));
     }
 
     static void register(IEventBus bus) {
@@ -218,19 +244,32 @@ public final class GDRegistry {
     }
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_DROPPER_BE.get(), (be, side) -> be.handler());
-        for (BlockEntityType<GDJarBlockEntity> jar : List.of(REMOTE_JAR_BE.get(), STICKY_JAR_BE.get())) {
-            event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, jar, (be, side) -> be);
-            event.registerBlockEntity(EssentiaCapabilities.STORAGE, jar, (be, side) -> side == null ? null : be.storage(side));
+        if (ARCANE_DROPPER_BE.isBound()) {
+            event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_DROPPER_BE.get(), (be, side) -> be.handler());
         }
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, BLOCK_PROTECTOR_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, NODE_STABILISER_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ESSENTIA_COMPRESSOR_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, KNOWLEDGE_BOOK_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, COMPRESSOR_PORT_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, ARCANE_PACKAGER_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, AURA_PYLON_BE.get(), (be, side) -> be);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_PACKAGER_BE.get(),
-                (be, side) -> side == null ? null : new WorldlyContainerWrapper(be, side));
+        for (DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> holder : List.of(REMOTE_JAR_BE, STICKY_JAR_BE)) {
+            if (holder.isBound()) {
+                event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, holder.get(), (be, side) -> be);
+                event.registerBlockEntity(EssentiaCapabilities.STORAGE, holder.get(), (be, side) -> side == null ? null : be.storage(side));
+            }
+        }
+        transport(event, BLOCK_PROTECTOR_BE);
+        transport(event, NODE_STABILISER_BE);
+        transport(event, ESSENTIA_COMPRESSOR_BE);
+        transport(event, KNOWLEDGE_BOOK_BE);
+        transport(event, COMPRESSOR_PORT_BE);
+        transport(event, ARCANE_PACKAGER_BE);
+        transport(event, AURA_PYLON_BE);
+        if (ARCANE_PACKAGER_BE.isBound()) {
+            event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_PACKAGER_BE.get(),
+                    (be, side) -> side == null ? null : new WorldlyContainerWrapper(be, side));
+        }
+    }
+
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity & com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport> void transport(
+            RegisterCapabilitiesEvent event, DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> holder) {
+        if (holder.isBound()) {
+            event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, holder.get(), (be, side) -> be);
+        }
     }
 }

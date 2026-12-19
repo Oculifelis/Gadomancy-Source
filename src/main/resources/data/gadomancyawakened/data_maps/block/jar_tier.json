@@ -1,14 +1,44 @@
 {
   "values": {
     "gadomancyawakened:remote_jar": {
-      "capacity": 250
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "remote_jar"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "capacity": 250
+      }
     },
     "gadomancyawakened:thaumium_remote_jar": {
-      "capacity": 1000
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "thaumium_remote_jar"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "capacity": 1000
+      }
     },
     "gadomancyawakened:void_remote_jar": {
-      "capacity": 4000,
-      "voids": true
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "void_remote_jar"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "capacity": 4000,
+        "voids": true
+      }
     }
   }
 }

@@ -2,6 +2,16 @@
   "values": {
     "minecraft:bookshelf": 1,
     "minecraft:chiseled_bookshelf": 1,
-    "gadomancyawakened:knowledge_book": 2
+    "gadomancyawakened:knowledge_book": {
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "knowledge_book"
+          ]
+        }
+      ],
+      "neoforge:value": 2
+    }
   }
 }

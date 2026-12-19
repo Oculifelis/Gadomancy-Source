@@ -1,10 +1,31 @@
 {
   "values": {
     "gadomancyawakened:runic_shielding": {
-      "accessory": "gadomancyawakened:runic_shielding"
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "runic_shielding"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "accessory": "gadomancyawakened:runic_shielding"
+      }
     },
     "gadomancyawakened:bodyguard_badge": {
-      "accessory": "gadomancyawakened:bodyguard"
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "bodyguard",
+            "bodyguard_badge"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "accessory": "gadomancyawakened:bodyguard"
+      }
     }
   }
 }

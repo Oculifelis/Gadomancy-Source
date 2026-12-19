@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "golem_node_warden",
+        "seal_node_warden"
+      ]
+    }
+  ],
   "type": "thaumaturge:crucible",
   "aspects": [
     {

@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "golem_tool_break",
+        "seal_break"
+      ]
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

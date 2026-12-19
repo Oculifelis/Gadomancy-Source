@@ -13,6 +13,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -75,6 +76,10 @@ public final class GrowingNodes {
 
     public static void register(IEventBus bus) {
         ATTACHMENTS.register(bus);
+        // The attachment stays registered so worlds keep their growing nodes' state while the switch is off.
+        if (!com.gadomancyawakened.GDSwitches.on("nodes")) {
+            return;
+        }
         NeoForge.EVENT_BUS.addListener(GrowingNodes::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(GrowingNodes::onLevelTick);
     }
@@ -108,12 +113,33 @@ public final class GrowingNodes {
             if (node.isRemoved() || node.getLevel() != level) {
                 if (node.isRemoved()) {
                     LOADED.remove(node);
+                    SCANS.remove(node);
                 }
                 continue;
             }
             tick(level, node);
         }
     }
+
+    /**
+     * The vis crystals within 15 blocks, searched once every {@link #CRYSTAL_SCAN} ticks and reused in between (the
+     * pull itself still runs every tick). One search of a 31-block box per node per tick was the node's main cost.
+     */
+    private static List<ItemEntity> crystalsNear(ServerLevel level, BlockEntityNode node, BlockPos pos, long t) {
+        Scan scan = SCANS.get(node);
+        if (scan == null || t - scan.at() >= CRYSTAL_SCAN || t < scan.at()) {
+            scan = new Scan(t, level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(15),
+                    e -> e.getItem().has(TTDataComponents.CRYSTAL_ASPECT.get())));
+            SCANS.put(node, scan);
+        }
+        return scan.items();
+    }
+
+    private record Scan(long at, List<ItemEntity> items) {
+    }
+
+    private static final int CRYSTAL_SCAN = 4;
+    private static final Map<BlockEntityNode, Scan> SCANS = new WeakHashMap<>();
 
     private static String key(Holder<IAspect> a) {
         return a.unwrapKey().map(k -> k.identifier().toString()).orElse("?");
@@ -127,8 +153,11 @@ public final class GrowingNodes {
         Vec3 centre = Vec3.atCenterOf(pos);
         long t = level.getGameTime();
         // Vortex: draw in vis crystals and eat those that arrive.
-        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(15),
-                e -> e.getItem().has(TTDataComponents.CRYSTAL_ASPECT.get()))) {
+        for (ItemEntity item : crystalsNear(level, node, pos, t)) {
+            // A reused search can hold items eaten, picked up, merged or moved away since.
+            if (!item.isAlive() || item.level() != level || !item.getItem().has(TTDataComponents.CRYSTAL_ASPECT.get())) {
+                continue;
+            }
             Vec3 to = centre.subtract(item.position());
             double d = to.length() / 15;
             if (to.length() < 0.5) {

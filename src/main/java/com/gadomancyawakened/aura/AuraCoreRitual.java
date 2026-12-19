@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -77,6 +79,38 @@ public final class AuraCoreRitual {
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
             if (event.getLevel() instanceof ServerLevel level) RUNNING.removeIf(r -> r.level == level);
         });
+        NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onJoin);
+        NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onStopping);
+    }
+
+    /**
+     * A ritual lives only in memory. A blank core that comes back from disk has no ritual any more, so it is made
+     * pickable at once (earlier versions saved a mid-ritual core locked for good).
+     */
+    private static void onJoin(EntityJoinLevelEvent event) {
+        if (event.loadedFromDisk() && event.getEntity() instanceof ItemEntity item) {
+            release(item);
+        }
+    }
+
+    /** Before the worlds save: the cores of unfinished rituals are unlocked and the rituals dropped. */
+    private static void onStopping(ServerStoppingEvent event) {
+        for (Ritual r : RUNNING) {
+            if (r.core.isAlive()) {
+                r.core.setNoPickUpDelay();
+            }
+        }
+        RUNNING.clear();
+    }
+
+    /** Unlocks a blank core that no running ritual holds. True when it was locked. */
+    static boolean release(ItemEntity item) {
+        if (item.getItem().is(GDRegistry.AURA_CORE.get()) && !item.getItem().has(GDComponents.CORE_ASPECT.get())
+                && item.hasPickUpDelay() && RUNNING.stream().noneMatch(r -> r.core == item)) {
+            item.setNoPickUpDelay();
+            return true;
+        }
+        return false;
     }
 
     private static void onUse(PlayerInteractEvent.RightClickBlock event) {

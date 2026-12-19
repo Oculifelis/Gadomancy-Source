@@ -1,19 +1,49 @@
 {
   "values": {
     "gadomancyawakened:reach_lens": {
-      "range": 1.5,
-      "use": 1.25,
-      "interval": 1.0
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "reach_lens"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "range": 1.5,
+        "use": 1.25,
+        "interval": 1.0
+      }
     },
     "gadomancyawakened:quickening_coil": {
-      "range": 1.0,
-      "use": 2.0,
-      "interval": 0.5
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "quickening_coil"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "range": 1.0,
+        "use": 2.0,
+        "interval": 0.5
+      }
     },
     "gadomancyawakened:thrift_band": {
-      "range": 0.75,
-      "use": 0.6,
-      "interval": 1.0
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "thrift_band"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "range": 0.75,
+        "use": 0.6,
+        "interval": 1.0
+      }
     }
   }
 }

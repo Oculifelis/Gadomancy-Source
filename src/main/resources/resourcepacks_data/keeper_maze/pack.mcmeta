@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "Gadomancy Awakened: the Keeper in the Eldritch maze",
+    "min_format": [
+      101,
+      0
+    ],
+    "max_format": [
+      101,
+      1
+    ]
+  }
+}

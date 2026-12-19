@@ -1,6 +1,7 @@
 package com.gadomancyawakened.compat;
 
 import com.gadomancyawakened.GDRegistry;
+import com.gadomancyawakened.GDSwitches;
 import com.gadomancyawakened.GadomancyAwakened;
 import com.gadomancyawakened.aura.AuraEffect;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -40,6 +41,11 @@ public final class GDJeiPlugin implements IModPlugin {
             "familiar_augment", "remote_jar", "revealing_lens", "infusion_claw", "block_protector", "knowledge_book",
             "essentia_compressor", "node_manipulator", "aura_core", "aura_pylon"};
 
+    /** The JEI switch and the Aura Pylon switch both on: the pylon category is shown. */
+    private static boolean pylon() {
+        return GDSwitches.on("jei") && GDRegistry.AURA_PYLON.isBound();
+    }
+
     @Override
     public Identifier getPluginUid() {
         return GadomancyAwakened.id("jei");
@@ -47,26 +53,37 @@ public final class GDJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        if (!pylon()) {
+            return;
+        }
         registration.addRecipeCategories(new AuraCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        if (!pylon()) {
+            return;
+        }
         registration.addCraftingStation(AURA_PYLON, GDRegistry.AURA_PYLON_PEAK.get(), GDRegistry.AURA_PYLON.get());
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        if (!GDSwitches.on("jei")) {
+            return;
+        }
         List<Aura> auras = new ArrayList<>();
         var level = Minecraft.getInstance().level;
-        if (level != null) {
+        if (level != null && pylon()) {
             var aspects = level.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY);
             level.registryAccess().lookup(AuraEffect.REGISTRY_KEY).ifPresent(registry -> registry.listElements().forEach(entry ->
                     aspects.get(entry.value().aspect()).ifPresent(aspect -> auras.add(new Aura(aspect.key().identifier(),
                             EssentiaCrystalAccess.create(aspect, 1), entry.value())))));
         }
         auras.sort((a, b) -> a.aspect().compareTo(b.aspect()));
-        registration.addRecipes(AURA_PYLON, auras);
+        if (pylon()) {
+            registration.addRecipes(AURA_PYLON, auras);
+        }
 
         for (String name : INFO) {
             BuiltInRegistries.ITEM.getOptional(GadomancyAwakened.id(name)).ifPresent(item ->

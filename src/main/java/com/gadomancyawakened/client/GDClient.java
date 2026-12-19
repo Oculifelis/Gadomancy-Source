@@ -25,15 +25,23 @@ public final class GDClient {
 
     public static void init(IEventBus modBus) {
         modBus.addListener(GDClient::renderers);
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
-                event.register(GDRegistry.ARCANE_PACKAGER_MENU.get(), ArcanePackagerScreen::new));
+        if (com.gadomancyawakened.GDSwitches.idOn("arcane_packager")) { // isBound() is false until registration runs
+            modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
+                    event.register(GDRegistry.ARCANE_PACKAGER_MENU.get(), ArcanePackagerScreen::new));
+        }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(GDRegistry.REMOTE_JAR_BE.get(), JarRenderer::new);
-        event.registerBlockEntityRenderer(GDRegistry.STICKY_JAR_BE.get(), StickyJarRenderer::new);
-        event.registerEntityRenderer(com.gadomancyawakened.maze.GDMaze.KEEPER.get(),
-                com.leclowndu93150.thaumaturge.client.entity.EldritchGuardianRenderer::new);
+        if (GDRegistry.REMOTE_JAR_BE.isBound()) {
+            event.registerBlockEntityRenderer(GDRegistry.REMOTE_JAR_BE.get(), JarRenderer::new);
+        }
+        if (GDRegistry.STICKY_JAR_BE.isBound()) {
+            event.registerBlockEntityRenderer(GDRegistry.STICKY_JAR_BE.get(), StickyJarRenderer::new);
+        }
+        if (com.gadomancyawakened.maze.GDMaze.KEEPER.isBound()) {
+            event.registerEntityRenderer(com.gadomancyawakened.maze.GDMaze.KEEPER.get(),
+                    com.leclowndu93150.thaumaturge.client.entity.EldritchGuardianRenderer::new);
+        }
     }
 
     static final class StickyState extends BlockEntityRenderState {

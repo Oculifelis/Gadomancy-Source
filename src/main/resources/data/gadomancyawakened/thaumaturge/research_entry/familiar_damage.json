@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "ethereal_familiar",
+        "familiar_augment",
+        "familiar_damage"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.familiar_damage.title",
   "parents": [

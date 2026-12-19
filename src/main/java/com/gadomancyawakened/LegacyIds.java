@@ -55,6 +55,9 @@ public final class LegacyIds {
             // The manipulator foci were blocks; the lens and the key replace them as items. Placed foci are dropped.
             for (String[] pair : RENAMED_ITEMS) {
                 Identifier to = GadomancyAwakened.id(pair[1]);
+                if (!registry.containsKey(to)) {
+                    continue; // switched off
+                }
                 registry.addAlias(GadomancyAwakened.id(pair[0]), to);
                 registry.addAlias(GadomancyAwakened.legacyId(pair[0]), to);
             }

@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "ancient_stones"
+      ]
+    }
+  ],
   "type": "thaumaturge:infusion",
   "catalyst": {
     "neoforge:ingredient_type": "neoforge:components",

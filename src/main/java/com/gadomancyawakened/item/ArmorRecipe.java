@@ -71,12 +71,12 @@ public class ArmorRecipe extends CustomRecipe {
         }
         Equippable worn = armour.get(DataComponents.EQUIPPABLE);
         if (!slime) {
-            if (other.is(GDRegistry.REVEALING_LENS.get()) && worn.slot() == EquipmentSlot.HEAD && !armour.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
+            if (GDRegistry.REVEALING_LENS.isBound() && other.is(GDRegistry.REVEALING_LENS.get()) && worn.slot() == EquipmentSlot.HEAD && !armour.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
                 ItemStack out = armour.copyWithCount(1);
                 out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
                 return out;
             }
-            if (other.is(com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.get()) && worn.slot() == EquipmentSlot.HEAD
+            if (com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.isBound() && other.is(com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.get()) && worn.slot() == EquipmentSlot.HEAD
                     && !armour.has(GDComponents.KEEPER_LENS.get())) {
                 ItemStack out = armour.copyWithCount(1);
                 out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);

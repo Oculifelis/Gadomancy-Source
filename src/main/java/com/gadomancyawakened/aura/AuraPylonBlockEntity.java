@@ -10,6 +10,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.essentia.EssentiaCapabilities;
 import com.leclowndu93150.thaumaturge.api.essentia.IEssentiaTransport;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -167,6 +168,25 @@ public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentia
         }
     }
 
+    /** The aura effects of one aspect, grouped once per effect registry (each world load brings a new one). */
+    static List<AuraEffect> effects(Registry<AuraEffect> registry, ResourceKey<IAspect> key) {
+        EffectIndex index = effectIndex;
+        if (index == null || index.registry() != registry) {
+            Map<ResourceKey<IAspect>, List<AuraEffect>> grouped = new HashMap<>();
+            for (AuraEffect e : registry) {
+                grouped.computeIfAbsent(e.aspect(), k -> new ArrayList<>()).add(e);
+            }
+            index = new EffectIndex(registry, Map.copyOf(grouped));
+            effectIndex = index;
+        }
+        return index.byAspect().getOrDefault(key, List.of());
+    }
+
+    private record EffectIndex(Registry<AuraEffect> registry, Map<ResourceKey<IAspect>, List<AuraEffect>> byAspect) {
+    }
+
+    private static volatile @Nullable EffectIndex effectIndex;
+
     private void coreTick(ServerLevel level, BlockPos pos) {
         if (crystal.isEmpty()) {
             if (clock % 5 == 0) {
@@ -184,11 +204,9 @@ public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentia
         if (key != null) {
             BlockPos centre = pos.below();
             int reach = 0;
-            for (AuraEffect e : level.registryAccess().lookupOrThrow(AuraEffect.REGISTRY_KEY)) {
-                if (e.aspect().equals(key)) {
-                    e.pulse(level, centre, clock, up.range(), up.interval());
-                    reach = Math.max(reach, e.scaledRange(up.range()));
-                }
+            for (AuraEffect e : effects(level.registryAccess().lookupOrThrow(AuraEffect.REGISTRY_KEY), key)) {
+                e.pulse(level, centre, clock, up.range(), up.interval());
+                reach = Math.max(reach, e.scaledRange(up.range()));
             }
             mix(level, centre, key, reach == 0 ? Math.max(1, Math.round(8 * up.range())) : reach);
         }

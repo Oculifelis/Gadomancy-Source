@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "node_manipulator",
+        "portal_creator",
+        "rift_key"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.portal_creator.title",
   "parents": [

@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "essentia_compressor"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

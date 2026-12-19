@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "node_stabiliser"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

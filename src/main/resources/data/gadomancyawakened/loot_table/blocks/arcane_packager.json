@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "arcane_packager"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

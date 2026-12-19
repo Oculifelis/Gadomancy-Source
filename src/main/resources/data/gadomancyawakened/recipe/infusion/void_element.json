@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "essentia_compressor",
+        "void_element"
+      ]
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

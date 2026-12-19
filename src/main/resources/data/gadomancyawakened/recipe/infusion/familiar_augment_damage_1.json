@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "familiar_augment",
+        "familiar_damage"
+      ]
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {
