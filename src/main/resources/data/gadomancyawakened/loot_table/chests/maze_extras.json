@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "chests/maze_extras",
+        "eldritch_familiar"
+      ]
+    }
+  ],
   "type": "minecraft:chest",
   "pools": [
     {

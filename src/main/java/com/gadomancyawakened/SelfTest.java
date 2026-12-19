@@ -19,8 +19,16 @@ final class SelfTest {
     }
 
     static void register() {
-        if (Boolean.getBoolean("gadomancyawakened.selftest")) {
-            NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer().registryAccess()));
+        // The checks expect every part present, so a run with switches off skips them.
+        if (Boolean.getBoolean("gadomancyawakened.selftest") && GDSwitches.allOn()) {
+            NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+                run(e.getServer().registryAccess());
+                try {
+                    com.gadomancyawakened.aura.AuraSelfTest.run(e.getServer().overworld(), SelfTest::check);
+                } catch (Exception ex) {
+                    GadomancyAwakened.LOG.error("SELFTEST FAIL crashed", ex);
+                }
+            });
         }
     }
 

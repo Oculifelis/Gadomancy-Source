@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "arcane_dropper"
+      ]
+    }
+  ],
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {

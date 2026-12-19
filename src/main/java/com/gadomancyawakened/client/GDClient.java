@@ -35,20 +35,31 @@ public final class GDClient {
         modBus.addListener(GDClient::renderers);
         modBus.addListener(GDClient::itemExtensions);
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(GDClient::itemProperties));
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
-                event.register(GDRegistry.ARCANE_PACKAGER_MENU.get(), ArcanePackagerScreen::new));
+        if (com.gadomancyawakened.GDSwitches.idOn("arcane_packager")) { // isBound() is false until registration runs
+            modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
+                    event.register(GDRegistry.ARCANE_PACKAGER_MENU.get(), ArcanePackagerScreen::new));
+        }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(GDRegistry.REMOTE_JAR_BE.get(), JarRenderer::new);
-        event.registerBlockEntityRenderer(GDRegistry.STICKY_JAR_BE.get(), StickyJarRenderer::new);
-        event.registerEntityRenderer(com.gadomancyawakened.maze.GDMaze.KEEPER.get(),
-                com.leclowndu93150.thaumaturge.client.entity.EldritchGuardianRenderer::new);
+        if (GDRegistry.REMOTE_JAR_BE.isBound()) {
+            event.registerBlockEntityRenderer(GDRegistry.REMOTE_JAR_BE.get(), JarRenderer::new);
+        }
+        if (GDRegistry.STICKY_JAR_BE.isBound()) {
+            event.registerBlockEntityRenderer(GDRegistry.STICKY_JAR_BE.get(), StickyJarRenderer::new);
+        }
+        if (com.gadomancyawakened.maze.GDMaze.KEEPER.isBound()) {
+            event.registerEntityRenderer(com.gadomancyawakened.maze.GDMaze.KEEPER.get(),
+                    com.leclowndu93150.thaumaturge.client.entity.EldritchGuardianRenderer::new);
+        }
     }
 
     /** Draws the fluid as an upright jar would, rotated so the jar's bottom lies on its mount face. */
     /** Remote jars draw as their block with the stored essentia, through Thaumaturge's jar item renderer. */
     private static void itemExtensions(RegisterClientExtensionsEvent event) {
+        if (!GDRegistry.REMOTE_JAR_ITEM.isBound()) {
+            return;
+        }
         event.registerItem(new IClientItemExtensions() {
             private final Lazy<BlockEntityWithoutLevelRenderer> renderer = Lazy.of(JarItemSpecialRenderer::new);
 
@@ -61,18 +72,22 @@ public final class GDClient {
 
     /** Model overrides for the aura core's aspect and the familiar rune's augment (0 picks the base model). */
     private static void itemProperties() {
-        for (var item : List.of(GDRegistry.ARCANE_PACKAGE.get(), GDRegistry.ARCANE_PACKAGE_ESSENTIA.get())) {
-            ItemProperties.register(item, GadomancyAwakened.id("disguised"),
-                    (stack, level, entity, seed) -> stack.has(GDComponents.DISGUISED.get()) ? 1 : 0);
+        for (var holder : List.of(GDRegistry.ARCANE_PACKAGE, GDRegistry.ARCANE_PACKAGE_ESSENTIA)) {
+            if (holder.isBound()) {
+                ItemProperties.register(holder.get(), GadomancyAwakened.id("disguised"),
+                        (stack, level, entity, seed) -> stack.has(GDComponents.DISGUISED.get()) ? 1 : 0);
+            }
         }
         ItemProperties.register(GDRegistry.AURA_CORE.get(), GadomancyAwakened.id("core_aspect"), (stack, level, entity, seed) -> {
             ResourceKey<IAspect> aspect = stack.get(GDComponents.CORE_ASPECT.get());
             return aspect == null ? 0 : CORE_ASPECTS.indexOf(aspect.location().getPath()) + 1;
         });
-        ItemProperties.register(GDRegistry.FAMILIAR_AUGMENT.get(), GadomancyAwakened.id("augment"), (stack, level, entity, seed) -> {
-            AugmentRune.Rune rune = stack.get(GDComponents.AUGMENT.get());
-            return rune == null || rune.level() < 1 || rune.level() > 3 ? 0 : rune.augment().ordinal() + 1;
-        });
+        if (GDRegistry.FAMILIAR_AUGMENT.isBound()) {
+            ItemProperties.register(GDRegistry.FAMILIAR_AUGMENT.get(), GadomancyAwakened.id("augment"), (stack, level, entity, seed) -> {
+                AugmentRune.Rune rune = stack.get(GDComponents.AUGMENT.get());
+                return rune == null || rune.level() < 1 || rune.level() > 3 ? 0 : rune.augment().ordinal() + 1;
+            });
+        }
     }
 
     private static final List<String> CORE_ASPECTS = List.of("aer", "terra", "ignis", "aqua", "ordo", "perditio");

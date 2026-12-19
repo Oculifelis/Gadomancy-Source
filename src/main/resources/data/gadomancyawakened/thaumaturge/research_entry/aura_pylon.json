@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "aura_pylon",
+        "aura_pylon_peak"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.aura_pylon.title",
   "parents": [
@@ -31,7 +40,44 @@
       "recipes": [
         "gadomancyawakened:arcane/aura_pylon",
         "gadomancyawakened:arcane/aura_pylon_peak"
-      ]
+      ],
+      "construct": {
+        "x_size": 1,
+        "y_size": 4,
+        "z_size": 1,
+        "cells": [
+          "gadomancyawakened:aura_pylon_peak",
+          "gadomancyawakened:aura_pylon",
+          "gadomancyawakened:aura_pylon",
+          "gadomancyawakened:aura_pylon"
+        ],
+        "cost": [
+          {
+            "aspect": "thaumaturge:aer",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:terra",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:ignis",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:aqua",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:ordo",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:perditio",
+            "amount": 150
+          }
+        ]
+      }
     }
   ],
   "note_aspects": [

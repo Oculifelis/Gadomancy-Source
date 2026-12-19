@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "revealer",
+        "revealing_lens"
+      ]
+    }
+  ],
   "type": "thaumaturge:infusion",
   "aspects": [
     {

@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "bodyguard_badge",
+        "golem_bodyguard"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.golem_bodyguard.title",
   "parents": [

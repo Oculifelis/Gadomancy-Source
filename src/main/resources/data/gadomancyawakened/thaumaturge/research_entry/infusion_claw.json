@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "infusion_claw"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.infusion_claw.title",
   "parents": [

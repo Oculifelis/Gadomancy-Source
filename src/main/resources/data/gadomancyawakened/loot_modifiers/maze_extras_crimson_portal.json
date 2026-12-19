@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "chests/maze_extras",
+        "maze_extras_crimson_portal"
+      ]
+    }
+  ],
   "type": "neoforge:add_table",
   "table": "gadomancyawakened:chests/maze_extras",
   "conditions": [

@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "arcane_packager",
+        "essentia_package"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.essentia_package.title",
   "parents": [

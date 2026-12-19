@@ -1,0 +1,47 @@
+{
+  "_doc": "Startup switches (config/gadomancyawakened-startup.toml). Each switch owns the ids listed: blocks, items, block entities, menus, entities, golem materials, seals, research entries and loot tables of this mod. An id in no switch (the Aura Core, effects, data components) is always on. A switch is on only while every switch it requires is on. tools/gate_data.py reads this file to add load conditions to the data.",
+  "sections": [
+    {
+      "name": "features",
+      "comment": "Devices, items and Thaumonomicon pages. A part that is off registers nothing and its recipes, loot and research are skipped. Changes apply after a restart.",
+      "switches": [
+        {"name": "arcane_dropper", "what": "Arcane Dropper", "ids": ["arcane_dropper"]},
+        {"name": "remote_jars", "what": "Remote jars in all three tiers", "ids": ["remote_jar", "thaumium_remote_jar", "void_remote_jar", "remote_jar_tiers"]},
+        {"name": "sticky_jars", "what": "Sticky jars", "ids": ["sticky_jar"]},
+        {"name": "block_protector", "what": "Block Protector", "ids": ["block_protector"]},
+        {"name": "essentia_compressor", "what": "Essentia Compressor, its ports and the Void Element", "ids": ["essentia_compressor", "compressor_input_port", "compressor_output_port", "compressor_port", "compressor_ports", "void_element"]},
+        {"name": "knowledge_book", "what": "Knowledge Book", "ids": ["knowledge_book"]},
+        {"name": "arcane_packager", "what": "Arcane Packager and its packages", "ids": ["arcane_packager", "arcane_package", "arcane_package_essentia", "essentia_package"]},
+        {"name": "aura_pylon", "what": "Aura Pylon, its peak and upgrades, aura mixing and light wards", "ids": ["aura_pylon", "aura_pylon_peak", "reach_lens", "quickening_coil", "thrift_band", "aura_mixing", "pylon_upgrades"]},
+        {"name": "infusion_claw", "what": "Infusion Claw", "ids": ["infusion_claw"]},
+        {"name": "nodes", "what": "Node Reforger, Randomization Lens, Node Stabiliser, growing nodes and the Rift Key", "ids": ["node_manipulator", "randomization_lens", "node_stabiliser", "rift_key", "growing_nodes", "portal_creator", "ancient_stones"]},
+        {"name": "familiars", "what": "Ethereal Familiar and its augment runes", "ids": ["ethereal_familiar", "familiar_augment", "familiar_damage", "familiar_fire", "familiar_poison", "familiar_range", "familiar_shock", "familiar_speed", "familiar_weakness"]},
+        {"name": "revealing_lens", "what": "Revealing Lens and armor disguises research", "ids": ["revealing_lens", "revealer", "armor_disguise"]},
+        {"name": "maze", "what": "Eldritch Keeper encounter in the Eldritch maze, the Keeper's Lens and the extra maze loot. Needs nodes", "requires": ["nodes"], "ids": ["eldritch_keeper", "keepers_lens", "keeper", "chests/maze_extras", "labyrinth/reward/keeper", "maze_extras_crimson_portal", "maze_extras_golem", "maze_extras_hierophant", "maze_extras_key_room", "maze_extras_taint_swarm", "maze_extras_warden"]},
+        {"name": "eldritch_familiar", "what": "Eldritch Familiar. Needs maze and familiars", "requires": ["maze", "familiars"], "ids": ["eldritch_familiar"]}
+      ]
+    },
+    {
+      "name": "golems",
+      "comment": "Golem materials, seals and accessories. Changes apply after a restart.",
+      "switches": [
+        {"name": "silverwood_golem", "what": "Silverwood golem material", "ids": ["silverwood", "golem_silverwood"]},
+        {"name": "void_touched_golem", "what": "Void-Touched golem material. Needs silverwood_golem and essentia_compressor", "requires": ["silverwood_golem", "essentia_compressor"], "ids": ["void_touched", "golem_void_touched"]},
+        {"name": "eldritch_stone_golem", "what": "Eldritch Stone golem material. Needs nodes", "requires": ["nodes"], "ids": ["eldritch_stone", "golem_eldritch_stone"]},
+        {"name": "break_seal", "what": "Break seal", "ids": ["seal_break", "break", "golem_tool_break"]},
+        {"name": "courier_seal", "what": "Courier seal. Needs arcane_packager", "requires": ["arcane_packager"], "ids": ["seal_courier", "courier", "golem_courier"]},
+        {"name": "pylon_tender_seal", "what": "Pylon Tender seal. Needs aura_pylon", "requires": ["aura_pylon"], "ids": ["seal_pylon_tender", "pylon_tender", "golem_pylon_tender"]},
+        {"name": "node_warden_seal", "what": "Node Warden seal. Needs nodes", "requires": ["nodes"], "ids": ["seal_node_warden", "node_warden", "golem_node_warden"]},
+        {"name": "runic_shielding", "what": "Runic Shielding golem accessory", "ids": ["runic_shielding", "golem_runic_shield"]},
+        {"name": "bodyguard", "what": "Bodyguard badge golem accessory", "ids": ["bodyguard_badge", "bodyguard", "golem_bodyguard"]}
+      ]
+    },
+    {
+      "name": "compat",
+      "comment": "Support for other mods. Off treats that mod as absent. Changes apply after a restart.",
+      "switches": [
+        {"name": "jei", "what": "JEI pages for the Aura Pylon and the devices", "mod": "jei", "ids": []}
+      ]
+    }
+  ]
+}

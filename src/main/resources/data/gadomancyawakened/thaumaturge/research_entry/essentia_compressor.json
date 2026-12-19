@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "essentia_compressor"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.essentia_compressor.title",
   "parents": [
@@ -31,7 +39,39 @@
       "recipes": [
         "gadomancyawakened:arcane/essentia_compressor",
         "gadomancyawakened:infusion/void_element"
-      ]
+      ],
+      "construct": {
+        "x_size": 1,
+        "y_size": 3,
+        "z_size": 1,
+        "cells": [
+          "gadomancyawakened:essentia_compressor",
+          "gadomancyawakened:essentia_compressor",
+          "gadomancyawakened:essentia_compressor"
+        ],
+        "cost": [
+          {
+            "aspect": "thaumaturge:aqua",
+            "amount": 140
+          },
+          {
+            "aspect": "thaumaturge:terra",
+            "amount": 80
+          },
+          {
+            "aspect": "thaumaturge:aer",
+            "amount": 150
+          },
+          {
+            "aspect": "thaumaturge:ordo",
+            "amount": 20
+          },
+          {
+            "aspect": "thaumaturge:perditio",
+            "amount": 140
+          }
+        ]
+      }
     }
   ],
   "note_aspects": [

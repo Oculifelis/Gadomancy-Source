@@ -1,13 +1,40 @@
 {
   "values": [
-    "gadomancyawakened:arcane_dropper",
-    "gadomancyawakened:block_protector",
-    "gadomancyawakened:essentia_compressor",
-    "gadomancyawakened:infusion_claw",
-    "gadomancyawakened:node_manipulator",
-    "gadomancyawakened:aura_pylon_peak",
-    "gadomancyawakened:compressor_input_port",
-    "gadomancyawakened:compressor_output_port",
-    "gadomancyawakened:node_stabiliser"
+    {
+      "id": "gadomancyawakened:arcane_dropper",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:block_protector",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:essentia_compressor",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:infusion_claw",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:node_manipulator",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:aura_pylon_peak",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:compressor_input_port",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:compressor_output_port",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:node_stabiliser",
+      "required": false
+    }
   ]
 }

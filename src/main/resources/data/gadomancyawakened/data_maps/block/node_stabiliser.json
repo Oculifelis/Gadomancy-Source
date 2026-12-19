@@ -1,9 +1,19 @@
 {
   "values": {
     "gadomancyawakened:node_stabiliser": {
-      "ordo_per_period": 1,
-      "period_ticks": 1200,
-      "capacity": 16
+      "neoforge:conditions": [
+        {
+          "type": "gadomancyawakened:enabled",
+          "ids": [
+            "node_stabiliser"
+          ]
+        }
+      ],
+      "neoforge:value": {
+        "ordo_per_period": 1,
+        "period_ticks": 1200,
+        "capacity": 16
+      }
     }
   }
 }

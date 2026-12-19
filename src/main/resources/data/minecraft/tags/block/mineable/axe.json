@@ -1,7 +1,16 @@
 {
   "values": [
-    "gadomancyawakened:arcane_packager",
-    "gadomancyawakened:knowledge_book",
-    "gadomancyawakened:aura_pylon"
+    {
+      "id": "gadomancyawakened:arcane_packager",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:knowledge_book",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:aura_pylon",
+      "required": false
+    }
   ]
 }

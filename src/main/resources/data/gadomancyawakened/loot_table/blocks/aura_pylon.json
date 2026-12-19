@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "aura_pylon"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

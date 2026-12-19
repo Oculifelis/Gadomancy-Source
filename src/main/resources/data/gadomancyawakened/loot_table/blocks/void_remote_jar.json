@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "void_remote_jar"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

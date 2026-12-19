@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "compressor_input_port"
+      ]
+    }
+  ],
   "type": "minecraft:block",
   "pools": [
     {

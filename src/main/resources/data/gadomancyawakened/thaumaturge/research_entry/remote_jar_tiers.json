@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "remote_jar",
+        "remote_jar_tiers",
+        "thaumium_remote_jar"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.remote_jar_tiers.title",
   "parents": [

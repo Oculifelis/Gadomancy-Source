@@ -38,14 +38,14 @@ public final class JarEvents {
         if (stack.is(TTBlocks.JAR_VOID.get().asItem())) {
             return JarKind.VOID;
         }
-        return stack.is(GDRegistry.REMOTE_JAR.get().asItem()) ? JarKind.REMOTE : null;
+        return GDRegistry.REMOTE_JAR.isBound() && stack.is(GDRegistry.REMOTE_JAR.get().asItem()) ? JarKind.REMOTE : null;
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
         JarKind kind = kindOf(stack);
         Player player = event.getEntity();
-        if (kind == null || !stack.has(GDComponents.STICKY.get()) || player.isShiftKeyDown()) {
+        if (kind == null || !GDRegistry.STICKY_JAR.isBound() || !stack.has(GDComponents.STICKY.get()) || player.isShiftKeyDown()) {
             return;
         }
         Level level = event.getLevel();

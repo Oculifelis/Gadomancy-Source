@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "eldritch_keeper",
+        "keeper",
+        "labyrinth/reward/keeper"
+      ]
+    }
+  ],
   "type": "thaumaturge:single_boss",
   "announcement": {
     "translate": "encounter.gadomancyawakened.keeper.announce"

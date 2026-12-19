@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "sticky_jar"
+      ]
+    }
+  ],
   "type": "gadomancyawakened:sticky_jar",
   "category": "misc"
 }

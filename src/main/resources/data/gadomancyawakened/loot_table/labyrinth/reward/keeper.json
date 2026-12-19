@@ -1,4 +1,14 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "chests/maze_extras",
+        "keepers_lens",
+        "labyrinth/reward/keeper"
+      ]
+    }
+  ],
   "type": "minecraft:chest",
   "pools": [
     {

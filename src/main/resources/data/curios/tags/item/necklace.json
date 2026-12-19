@@ -1,6 +1,12 @@
 {
   "values": [
-    "gadomancyawakened:ethereal_familiar",
-    "gadomancyawakened:eldritch_familiar"
+    {
+      "id": "gadomancyawakened:ethereal_familiar",
+      "required": false
+    },
+    {
+      "id": "gadomancyawakened:eldritch_familiar",
+      "required": false
+    }
   ]
 }

@@ -1,4 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "node_manipulator"
+      ]
+    }
+  ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.node_manipulator.title",
   "parents": [
@@ -31,7 +39,67 @@
       "recipes": [
         "gadomancyawakened:infusion/node_manipulator",
         "gadomancyawakened:infusion/randomization_lens"
-      ]
+      ],
+      "construct": {
+        "x_size": 3,
+        "y_size": 3,
+        "z_size": 3,
+        "cells": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "#gadomancyawakened:manipulator_caps",
+          "",
+          "#gadomancyawakened:manipulator_caps",
+          "",
+          "",
+          "",
+          "#gadomancyawakened:manipulator_caps",
+          "",
+          "#gadomancyawakened:manipulator_caps",
+          "#gadomancyawakened:manipulator_pillars",
+          "",
+          "#gadomancyawakened:manipulator_pillars",
+          "",
+          "gadomancyawakened:node_manipulator",
+          "",
+          "#gadomancyawakened:manipulator_pillars",
+          "",
+          "#gadomancyawakened:manipulator_pillars"
+        ],
+        "cost": [
+          {
+            "aspect": "thaumaturge:aer",
+            "amount": 100
+          },
+          {
+            "aspect": "thaumaturge:terra",
+            "amount": 100
+          },
+          {
+            "aspect": "thaumaturge:ignis",
+            "amount": 100
+          },
+          {
+            "aspect": "thaumaturge:aqua",
+            "amount": 100
+          },
+          {
+            "aspect": "thaumaturge:ordo",
+            "amount": 100
+          },
+          {
+            "aspect": "thaumaturge:perditio",
+            "amount": 100
+          }
+        ]
+      }
     }
   ],
   "note_aspects": [
