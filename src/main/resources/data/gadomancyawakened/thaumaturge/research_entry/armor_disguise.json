@@ -3,15 +3,14 @@
     {
       "type": "gadomancyawakened:enabled",
       "ids": [
-        "armor_disguise",
-        "revealer"
+        "armor_disguise"
       ]
     }
   ],
   "category": "gadomancyawakened:gadomancyawakened",
   "name": "research.gadomancyawakened.armor_disguise.title",
   "parents": [
-    "gadomancyawakened:revealer"
+    "thaumaturge:infusion_enchantment"
   ],
   "column": -3,
   "row": 2,
@@ -37,7 +36,8 @@
     {
       "text": "research.gadomancyawakened.armor_disguise.stage_1",
       "recipes": [
-        "gadomancyawakened:armor_revealer"
+        "gadomancyawakened:infusion/armor_disguise",
+        "gadomancyawakened:infusion/armor_disguise_invisible"
       ]
     }
   ],

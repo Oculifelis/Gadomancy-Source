@@ -10,26 +10,26 @@
   "type": "thaumaturge:arcane_workbench_shaped",
   "crystals": [
     {
-      "aspect": "thaumaturge:aer",
-      "amount": 8
+      "aspect": "thaumaturge:aqua",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 10
     },
     {
       "aspect": "thaumaturge:ordo",
-      "amount": 8
-    },
-    {
-      "aspect": "thaumaturge:aqua",
-      "amount": 6
+      "amount": 10
     }
   ],
   "key": {
-    "G": "#c:ingots/gold",
+    "G": "thaumaturge:log_greatwood",
     "M": "thaumaturge:mirrored_glass",
     "J": "thaumaturge:jar_normal"
   },
   "pattern": [
-    "GMG",
-    "GJG"
+    "GJG",
+    "GMG"
   ],
   "research": {
     "entry": "gadomancyawakened:remote_jar",

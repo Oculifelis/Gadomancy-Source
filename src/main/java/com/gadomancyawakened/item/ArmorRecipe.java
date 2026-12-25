@@ -1,5 +1,6 @@
 package com.gadomancyawakened.item;
 
+import com.gadomancyawakened.maze.GDMaze;
 import com.gadomancyawakened.GDComponents;
 import com.gadomancyawakened.GDRegistry;
 import com.gadomancyawakened.GadomancyAwakened;
@@ -26,88 +27,47 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Two armour crafts in the grid, both kept as components so nothing is lost:
+ * Two helmet crafts in the grid, both kept as components so nothing is lost:
  * <ul>
  * <li><b>Revealer</b>: a helmet with a Revealing Lens gains Thaumaturge's goggles upgrade (sees nodes and aspects).</li>
  * <li><b>Keeper's Lens</b>: a helmet with a Keeper's Lens shows pylon reach and node drain ({@code keeper_lens}).</li>
- * <li><b>Disguise</b>: a piece of armour, a slimeball and another piece for the same slot makes the first look like the
- * second; with a potion of invisibility instead it looks like nothing. The armour's {@code equippable} model is swapped
- * and the old one kept in {@code gadomancyawakened:disguise}; armour, slimeball and water bottle take the disguise off.</li>
  * </ul>
+ * Disguises are made by infusion (see {@link DisguiseRecipe}).
  */
 public class ArmorRecipe extends CustomRecipe {
     public static final ArmorRecipe INSTANCE = new ArmorRecipe();
     public static final RecipeSerializer<ArmorRecipe> SERIALIZER = new RecipeSerializer<>(MapCodec.unit(INSTANCE),
             StreamCodec.<RegistryFriendlyByteBuf, ArmorRecipe>unit(INSTANCE));
-    /** Deliberately has no asset file: a missing equipment asset draws nothing, and an empty one fails to load. */
-    public static final ResourceKey<EquipmentAsset> INVISIBLE = ResourceKey.create(EquipmentAssets.ROOT_ID, GadomancyAwakened.id("invisible"));
-
-    private static @Nullable EquipmentSlot armourSlot(ItemStack s) {
-        Equippable e = s.get(DataComponents.EQUIPPABLE);
-        return e != null && e.slot().isArmor() && e.assetId().isPresent() ? e.slot() : null;
-    }
-
     private static @Nullable ItemStack result(CraftingInput input) {
-        ItemStack armour = null;
-        ItemStack other = null;
-        boolean slime = false;
+        ItemStack helmet = null;
+        ItemStack lens = null;
         for (int i = 0; i < input.size(); i++) {
             ItemStack s = input.getItem(i);
             if (s.isEmpty()) {
                 continue;
             }
-            if (s.is(Items.SLIME_BALL) && !slime) {
-                slime = true;
-            } else if (armour == null && armourSlot(s) != null) {
-                armour = s;
-            } else if (other == null) {
-                other = s;
+            if (helmet == null && Disguise.slot(s) == EquipmentSlot.HEAD) {
+                helmet = s;
+            } else if (lens == null) {
+                lens = s;
             } else {
                 return null;
             }
         }
-        if (armour == null || other == null) {
+        if (helmet == null || lens == null) {
             return null;
         }
-        Equippable worn = armour.get(DataComponents.EQUIPPABLE);
-        if (!slime) {
-            if (GDRegistry.REVEALING_LENS.isBound() && other.is(GDRegistry.REVEALING_LENS.get()) && worn.slot() == EquipmentSlot.HEAD && !armour.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
-                ItemStack out = armour.copyWithCount(1);
-                out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
-                return out;
-            }
-            if (com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.isBound() && other.is(com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.get()) && worn.slot() == EquipmentSlot.HEAD
-                    && !armour.has(GDComponents.KEEPER_LENS.get())) {
-                ItemStack out = armour.copyWithCount(1);
-                out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);
-                return out;
-            }
-            return null;
-        }
-        Equippable original = armour.getOrDefault(GDComponents.DISGUISE.get(), worn);
-        Optional<ResourceKey<EquipmentAsset>> look;
-        PotionContents potion = other.get(DataComponents.POTION_CONTENTS);
-        if (potion != null && (potion.is(Potions.INVISIBILITY) || potion.is(Potions.LONG_INVISIBILITY))) {
-            look = Optional.of(INVISIBLE);
-        } else if (potion != null && potion.is(Potions.WATER)) {
-            if (!armour.has(GDComponents.DISGUISE.get())) {
-                return null;
-            }
-            ItemStack out = armour.copyWithCount(1);
-            out.set(DataComponents.EQUIPPABLE, original);
-            out.remove(GDComponents.DISGUISE.get());
+        if (GDRegistry.REVEALING_LENS.isBound() && lens.is(GDRegistry.REVEALING_LENS.get()) && !helmet.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
+            ItemStack out = helmet.copyWithCount(1);
+            out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
             return out;
-        } else if (armourSlot(other) == worn.slot()) {
-            look = other.get(DataComponents.EQUIPPABLE).assetId();
-        } else {
-            return null;
         }
-        ItemStack out = armour.copyWithCount(1);
-        out.set(GDComponents.DISGUISE.get(), original);
-        out.set(DataComponents.EQUIPPABLE, new Equippable(worn.slot(), worn.equipSound(), look, worn.cameraOverlay(),
-                worn.allowedEntities(), worn.dispensable(), worn.swappable(), worn.damageOnHurt(), worn.equipOnInteract(),
-                worn.canBeSheared(), worn.shearingSound()));
-        return out;
+        if (GDMaze.KEEPERS_LENS.isBound() && lens.is(GDMaze.KEEPERS_LENS.get()) && !helmet.has(GDComponents.KEEPER_LENS.get())) {
+            ItemStack out = helmet.copyWithCount(1);
+            out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);
+            return out;
+        }
+        return null;
     }
 
     @Override
@@ -124,5 +84,41 @@ public class ArmorRecipe extends CustomRecipe {
     @Override
     public RecipeSerializer<ArmorRecipe> getSerializer() {
         return SERIALIZER;
+    }
+    /** One armour item per slot and look, to name a disguise in the tooltip (the first registered, so vanilla first). */
+    private static java.util.@Nullable Map<String, net.minecraft.world.item.Item> looks;
+
+    private static net.minecraft.world.item.@Nullable Item lookOf(EquipmentSlot slot, ResourceKey<EquipmentAsset> asset) {
+        if (looks == null) {
+            java.util.Map<String, net.minecraft.world.item.Item> map = new java.util.HashMap<>();
+            for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                Equippable e = item.components().get(DataComponents.EQUIPPABLE);
+                if (e != null && e.slot().isArmor() && e.assetId().isPresent()) {
+                    map.putIfAbsent(e.slot().getName() + "|" + e.assetId().get().identifier(), item);
+                }
+            }
+            looks = map;
+        }
+        return looks.get(slot.getName() + "|" + asset.identifier());
+    }
+
+    /** The original's tooltip line on disguised armour: what it looks like, or that it is invisible. */
+    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        Equippable worn = stack.get(DataComponents.EQUIPPABLE);
+        if (!stack.has(GDComponents.DISGUISE.get()) || worn == null || worn.assetId().isEmpty()) {
+            return;
+        }
+        net.minecraft.network.chat.Component line;
+        if (worn.assetId().get().equals(Disguise.INVISIBLE)) {
+            line = net.minecraft.network.chat.Component.translatable("gadomancyawakened.disguise.none");
+        } else {
+            net.minecraft.world.item.Item look = lookOf(worn.slot(), worn.assetId().get());
+            if (look == null) {
+                return;
+            }
+            line = net.minecraft.network.chat.Component.translatable("gadomancyawakened.disguise.item", new ItemStack(look).getHoverName());
+        }
+        event.getToolTip().add(line.copy().withStyle(net.minecraft.ChatFormatting.GREEN));
     }
 }

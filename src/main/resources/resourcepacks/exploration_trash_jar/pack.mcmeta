@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Gadomancy Awakened: sticky trash jars",
+    "min_format": 84,
+    "max_format": [
+      101,
+      1
+    ]
+  }
+}

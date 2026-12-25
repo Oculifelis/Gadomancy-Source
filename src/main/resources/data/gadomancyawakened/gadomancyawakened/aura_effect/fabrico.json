@@ -1,11 +1,20 @@
 {
   "aspect": "thaumaturge:fabrico",
-  "interval": 10,
+  "interval": 8,
   "range": 8,
   "actions": [
     {
+      "type": "mob_effect",
+      "effect": "gadomancyawakened:golem_buff",
+      "amplifier": 0,
+      "add": 10,
+      "cap": 7200,
+      "targets": "golems",
+      "ambient": false
+    },
+    {
       "type": "regrow_wool",
-      "chance": 0.1
+      "chance": 0.08
     }
   ]
 }

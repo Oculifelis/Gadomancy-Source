@@ -1,14 +1,14 @@
 {
   "aspect": "thaumaturge:desiderium",
-  "interval": 8,
+  "interval": 4,
   "range": 8,
   "actions": [
     {
       "type": "mob_effect",
       "effect": "gadomancyawakened:mining_luck",
-      "amplifier": 0,
+      "amplifier": 1,
       "add": 6,
-      "cap": 4800
+      "cap": 6000
     }
   ]
 }

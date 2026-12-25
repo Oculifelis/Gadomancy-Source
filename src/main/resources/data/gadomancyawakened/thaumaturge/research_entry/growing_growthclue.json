@@ -1,0 +1,74 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "growing_aggression",
+        "growing_attack",
+        "growing_growth",
+        "growing_growthclue",
+        "randomization_lens"
+      ]
+    }
+  ],
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.growing_growthclue.title",
+  "parents": [
+    "gadomancyawakened:growing_aggression",
+    "gadomancyawakened:growing_growth",
+    "gadomancyawakened:growing_attack"
+  ],
+  "column": 9,
+  "row": -1,
+  "icons": [
+    "gadomancyawakened:randomization_lens"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.growing_growthclue.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.growing_growthclue.stage_1",
+      "recipes": [],
+      "warp": 3
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 8
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "round"
+  ]
+}

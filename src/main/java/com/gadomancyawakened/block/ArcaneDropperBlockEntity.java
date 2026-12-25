@@ -4,15 +4,21 @@ import com.gadomancyawakened.GDRegistry;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -25,6 +31,9 @@ import org.jspecify.annotations.Nullable;
  * Arcane Dropper: the dropped items in the 3x3x3 area two blocks in front of it act as its inventory. Pipes, hoppers
  * and golems can take items from that area, and anything put in is dropped out of the dropper's face. One slot per
  * item entity (up to 27) plus ten empty slots for insertion, as in the original.
+ *
+ * <p>Dropped items count as thrown by whoever placed the dropper while that player is online, so a crucible brews
+ * them with that player's research.
  */
 public class ArcaneDropperBlockEntity extends BlockEntity {
     static final int ENTITY_SLOTS = 27;
@@ -32,6 +41,7 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
 
     private final @Nullable ItemEntity[] bound = new ItemEntity[SLOTS];
     private int signal;
+    private @Nullable UUID placer;
 
     private final Slots handler = new Slots();
 
@@ -135,12 +145,35 @@ public class ArcaneDropperBlockEntity extends BlockEntity {
         return AABB.ofSize(centre, 3, 3, 3);
     }
 
+    public void setPlacer(@Nullable UUID player) {
+        placer = player;
+        setChanged();
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        placer = input.read("placer", UUIDUtil.CODEC).orElse(null);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("placer", UUIDUtil.CODEC, placer);
+    }
+
     private ItemEntity drop(ItemStack stack) {
         Direction side = facing();
         Vec3 at = Vec3.atCenterOf(worldPosition).add(side.getStepX() * 0.5, side.getStepY() * 0.5 - 0.25, side.getStepZ() * 0.5);
         ItemEntity entity = new ItemEntity(level, at.x, at.y, at.z, stack);
         entity.setDeltaMovement(side.getStepX() * 0.1, side.getStepY() * 0.1, side.getStepZ() * 0.1);
         entity.setPickUpDelay(3);
+        if (placer != null && level instanceof ServerLevel server) {
+            ServerPlayer online = server.getServer().getPlayerList().getPlayer(placer);
+            if (online != null) {
+                entity.setThrower(online);
+            }
+        }
         level.addFreshEntity(entity);
         return entity;
     }

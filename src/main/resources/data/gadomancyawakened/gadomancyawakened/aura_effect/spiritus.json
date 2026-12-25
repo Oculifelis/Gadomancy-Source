@@ -11,7 +11,38 @@
       ],
       "chance": 0.016666666666666666,
       "hostile": true,
-      "invisible": true
+      "invisible": true,
+      "gear": {
+        "hand": [
+          "minecraft:bow",
+          "minecraft:wooden_sword",
+          "minecraft:stone_sword",
+          "minecraft:iron_sword",
+          "minecraft:stone_axe",
+          "minecraft:iron_axe"
+        ],
+        "feet": [
+          "minecraft:leather_boots",
+          "minecraft:chainmail_boots",
+          "minecraft:iron_boots"
+        ],
+        "legs": [
+          "minecraft:leather_leggings",
+          "minecraft:chainmail_leggings",
+          "minecraft:iron_leggings"
+        ],
+        "chest": [
+          "minecraft:leather_chestplate",
+          "minecraft:chainmail_chestplate",
+          "minecraft:iron_chestplate"
+        ],
+        "head": [
+          "minecraft:jack_o_lantern",
+          "minecraft:carved_pumpkin"
+        ],
+        "pieces": 2,
+        "extra_chance": 0.3333333333333333
+      }
     }
   ]
 }

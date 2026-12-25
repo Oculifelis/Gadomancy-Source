@@ -36,6 +36,16 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
             Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1000)).optionalFieldOf("types", Map.of()).forGetter(NodeOutcome::types)
     ).apply(i, NodeOutcome::new));
 
+    /** Datapacks write these names, so a misspelt one must not stop the world. */
+    static @Nullable NodeType typeNamed(String name) {
+        for (NodeType type : NodeType.values()) {
+            if (type.name().equalsIgnoreCase(name)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
     public enum Polarity implements StringRepresentable {
         POSITIVE, NEGATIVE, NEUTRAL;
 
@@ -120,9 +130,16 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
                         if (e.getKey().equals("none")) {
                             return false;
                         }
-                        NodeType type = NodeType.valueOf(e.getKey().toUpperCase(Locale.ROOT));
+                        NodeType type = typeNamed(e.getKey());
+                        if (type == null) {
+                            GadomancyAwakened.LOG.warn("A node_outcome file names the node type \"{}\", which does not exist", e.getKey());
+                            return false;
+                        }
                         if (type == NodeType.HUNGRY && GrowingNodes.isGrowing(node)) {
                             return false;
+                        }
+                        if (type == node.kind()) {
+                            return false; // the original rolls again when the type stays the same
                         }
                         node.reclassify(type);
                         node.invalidateRefill();

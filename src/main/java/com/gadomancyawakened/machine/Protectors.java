@@ -1,5 +1,7 @@
 package com.gadomancyawakened.machine;
 
+import com.gadomancyawakened.GadomancyAwakened;
+import com.gadomancyawakened.mixin.CreeperAccessor;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -17,11 +19,12 @@ import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 /**
- * The fields of loaded emitters. Inside one, creepers cannot swell, explosions break no blocks (they still hurt), and
+ * The fields of loaded emitters. Inside one, creepers cannot swell (nor go off once lit), explosions break no blocks (they still hurt), and
  * mobs other than players and bosses cannot teleport. The original stretched entity boxes by mistake when testing;
  * this tests the entity's own box.
  */
 public final class Protectors {
+    private static boolean fuseReachable = true;
     private static final Set<BlockProtectorBlockEntity> LOADED = Collections.newSetFromMap(new WeakHashMap<>());
 
     private Protectors() {
@@ -71,6 +74,22 @@ public final class Protectors {
         if (!LOADED.isEmpty() && event.getEntity() instanceof Creeper creeper && !creeper.level().isClientSide()
                 && protects(creeper.level(), creeper.getBoundingBox())) {
             creeper.setSwellDir(-1);
+            // A creeper lit by hand swells whatever its direction says, so its fuse is wound back as the original did. It
+            // goes back to 1 and not 0: the game plays the fuse sound each time it starts from 0.
+            if (fuseReachable) {
+                windBack(creeper);
+            }
+        }
+    }
+
+    /** If another mod keeps the fuse out of reach, a lit creeper still explodes but breaks nothing, so only this is lost. */
+    private static void windBack(Creeper creeper) {
+        try {
+            CreeperAccessor fuse = (CreeperAccessor) creeper;
+            fuse.gadomancyawakened$setSwell(Math.min(fuse.gadomancyawakened$getSwell(), 1));
+        } catch (ClassCastException | LinkageError e) {
+            fuseReachable = false;
+            GadomancyAwakened.LOG.warn("Block Protectors cannot reach the creeper's fuse, so creepers lit by hand will still go off near them", e);
         }
     }
 }

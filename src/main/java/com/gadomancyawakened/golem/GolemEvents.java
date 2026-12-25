@@ -1,5 +1,7 @@
 package com.gadomancyawakened.golem;
 
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import com.gadomancyawakened.GadomancyAwakened;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial;
 import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
@@ -39,6 +41,14 @@ public final class GolemEvents {
         NeoForge.EVENT_BUS.addListener(GolemEvents::onGolemTick);
         NeoForge.EVENT_BUS.addListener(GolemEvents::onEffect);
         NeoForge.EVENT_BUS.addListener(GolemEvents::onUseBlock);
+        NeoForge.EVENT_BUS.addListener(GolemEvents::onHurt);
+    }
+
+    private static void onHurt(LivingDamageEvent.Pre event) {
+        if (event.getEntity() instanceof EntityThaumaturgeGolem golem && golem.level() instanceof ServerLevel level && event.getNewDamage() > 0
+                && golem.getAbsorptionAmount() >= 1 && golem.getAccessories().contains(GDGolems.RUNIC_SHIELDING)) {
+            GolemAccessoryBehaviors.RunicShield.flash(level, golem);
+        }
     }
 
     private static boolean is(EntityThaumaturgeGolem golem, DeferredHolder<GolemMaterial, GolemMaterial> material) {

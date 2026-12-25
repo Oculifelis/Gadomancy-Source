@@ -24,8 +24,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Infusion Claw block. Use a wand on it to hand it the wand, an empty hand to take the wand back, and sneak with an
- * empty hand to lock or unlock it (a locked claw keeps a wand that still has vis enough to work). The placer owns it.
+ * Infusion Claw block. Use a wand on it to hand it the wand, an empty hand to open its window, and sneak with an empty
+ * hand to lock or unlock it (a locked claw keeps a wand that still has vis enough to work from hoppers). The placer owns it.
  */
 public class InfusionClawBlock extends BaseEntityBlock {
     public static final MapCodec<InfusionClawBlock> CODEC = simpleCodec(InfusionClawBlock::new);
@@ -47,7 +47,7 @@ public class InfusionClawBlock extends BaseEntityBlock {
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         if (placer instanceof Player player && level.getBlockEntity(pos) instanceof InfusionClawBlockEntity claw) {
-            claw.setOwner(player.getUUID());
+            claw.setOwner(player);
         }
     }
 
@@ -62,7 +62,7 @@ public class InfusionClawBlock extends BaseEntityBlock {
         }
         if (!level.isClientSide()) {
             if (claw.owner() == null) {
-                claw.setOwner(player.getUUID());
+                claw.setOwner(player);
             }
             claw.setWand(stack.copyWithCount(1));
             stack.consume(1, player);
@@ -81,9 +81,8 @@ public class InfusionClawBlock extends BaseEntityBlock {
         if (player.isShiftKeyDown()) {
             boolean locked = claw.toggleLock();
             player.sendOverlayMessage(Component.translatable(locked ? "gadomancyawakened.claw.locked" : "gadomancyawakened.claw.unlocked"));
-        } else if (!claw.wand().isEmpty() && claw.canRemoveWand()) {
-            player.getInventory().placeItemBackInInventory(claw.wand());
-            claw.setWand(ItemStack.EMPTY);
+        } else {
+            player.openMenu(claw);
         }
         return InteractionResult.SUCCESS;
     }

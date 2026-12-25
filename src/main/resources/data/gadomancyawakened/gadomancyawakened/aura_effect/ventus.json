@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumadditions"
+    }
+  ],
+  "aspect": "thaumadditions:ventus",
+  "interval": 8,
+  "range": 8,
+  "actions": [
+    {
+      "type": "lightning",
+      "chance": 0.1
+    }
+  ]
+}

@@ -53,12 +53,46 @@ public final class VerificationChecks {
     private static final Logger LOG = LogUtils.getLogger();
     private static final DeferredRegister<Consumer<GameTestHelper>> FUNCTIONS = DeferredRegister.create(Registries.TEST_FUNCTION, ID);
     private static final List<String> TESTS = List.of("registered_items_have_names_and_models", "recipe_resources_load", "dropper_transactions", "remote_jars_conserve_essentia", "package_disguise");
+    private static final java.util.Map<String, Consumer<GameTestHelper>> PARITY = new java.util.LinkedHashMap<>();
     static {
         FUNCTIONS.register(TESTS.get(0), () -> VerificationChecks::items);
         FUNCTIONS.register(TESTS.get(1), () -> VerificationChecks::recipes);
         FUNCTIONS.register(TESTS.get(2), () -> VerificationChecks::dropper);
         FUNCTIONS.register(TESTS.get(3), () -> VerificationChecks::jarNetwork);
         FUNCTIONS.register(TESTS.get(4), () -> VerificationChecks::disguise);
+        PARITY.put("effect_icons", ParityChecks::effectIcons);
+        PARITY.put("familiar_fire", ParityChecks::familiarFire);
+        PARITY.put("familiar_vis", ParityChecks::familiarVis);
+        PARITY.put("binding_needs_research_and_vis", ParityChecks::bindingNeedsResearchAndVis);
+        PARITY.put("pylon_binds_from_below", ParityChecks::pylonBindsFromBelow);
+        PARITY.put("cores_open_research", ParityChecks::coresOpenResearch);
+        PARITY.put("node_type_rerolls", ParityChecks::nodeTypeRerolls);
+        PARITY.put("spirit_gear", ParityChecks::spiritGear);
+        PARITY.put("sticky_jar", ParityChecks::stickyJar);
+        PARITY.put("lit_creeper_is_held", ParityChecks::litCreeperIsHeld);
+        PARITY.put("tool_efficiency", ParityChecks::toolEfficiency);
+        PARITY.put("book_finishes_notes", ParityChecks::bookFinishesNotes);
+        PARITY.put("offline_owner", ParityChecks::offlineOwner);
+        PARITY.put("claw_slot", ParityChecks::clawSlot);
+        PARITY.put("claw_salis_target", ParityChecks::clawSalisTarget);
+        PARITY.put("growing_node_food", ParityChecks::growingNodeFood);
+        PARITY.put("core_ritual_resumes", ParityChecks::coreRitualResumes);
+        PARITY.put("armor_disguise", ParityChecks::armorDisguise);
+        PARITY.put("rift_key_cost", ParityChecks::riftKeyCost);
+        PARITY.put("rift_respects_claims", ParityChecks::riftRespectsClaims);
+        PARITY.put("sticky_jar_respects_claims", ParityChecks::stickyJarRespectsClaims);
+        PARITY.put("tool_respects_claims", ParityChecks::toolRespectsClaims);
+        PARITY.put("tool_respects_spawn_protection", ParityChecks::toolRespectsSpawnProtection);
+        PARITY.put("vortex_respects_claims", ParityChecks::vortexRespectsClaims);
+        PARITY.put("tender_loses_nothing", ParityChecks::tenderLosesNothing);
+        PARITY.put("tool_swaps_hands", ParityChecks::toolSwapsHands);
+        PARITY.put("dropper_owner", ParityChecks::dropperOwner);
+        PARITY.put("golem_buff", ParityChecks::golemBuff);
+        PARITY.put("essentia_trip", ParityChecks::essentiaTrip);
+        PARITY.put("essentia_load_kept", ParityChecks::essentiaLoadKept);
+        PARITY.put("essentia_home", ParityChecks::essentiaHome);
+        PARITY.put("essentia_carrier_lost", ParityChecks::essentiaCarrierLost);
+        PARITY.forEach((name, test) -> FUNCTIONS.register(name, () -> test));
     }
 
     public VerificationChecks(IEventBus bus) {
@@ -68,10 +102,15 @@ public final class VerificationChecks {
 
     private static void registerTests(RegisterGameTestsEvent event) {
         Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
-        for (String name : TESTS) {
-            ResourceKey<Consumer<GameTestHelper>> function = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
-            event.registerTest(id(name), new FunctionGameTestInstance(function, new TestData<>(environment, id("arena"), 40, 0, true)));
-        }
+        TESTS.forEach(name -> add(event, environment, name, 40));
+        // Essentia seals and golems reach 32 blocks, into the next arena, so each of those tests runs in a batch of its own.
+        PARITY.keySet().forEach(name -> add(event, name.startsWith("essentia_")
+                ? event.registerEnvironment(id(name), new TestEnvironmentDefinition.AllOf(List.of())) : environment, name, 200));
+    }
+
+    private static void add(RegisterGameTestsEvent event, Holder<TestEnvironmentDefinition<?>> environment, String name, int ticks) {
+        ResourceKey<Consumer<GameTestHelper>> function = ResourceKey.create(Registries.TEST_FUNCTION, id(name));
+        event.registerTest(id(name), new FunctionGameTestInstance(function, new TestData<>(environment, id("arena"), ticks, 0, true)));
     }
 
     private static Identifier id(String path) {

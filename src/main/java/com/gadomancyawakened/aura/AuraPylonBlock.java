@@ -1,5 +1,6 @@
 package com.gadomancyawakened.aura;
 
+import com.gadomancyawakened.GDResearch;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
@@ -32,8 +33,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Aura Pylon: three pylons with a Pylon Peak on top, struck on the peak with a wand (150 of each primal), form one
- * pylon. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and upgrade and runs the effects).
+ * Aura Pylon: three pylons with a Pylon Peak on top, struck anywhere with a wand (150 of each primal), form one
+ * pylon. It takes the Aura Pylons research. The parts are BASE (bottom, takes essentia), SHAFT and CORE (holds the crystal and upgrade and runs the effects).
  */
 public class AuraPylonBlock extends BaseEntityBlock {
     public static final MapCodec<AuraPylonBlock> CODEC = simpleCodec(AuraPylonBlock::new);
@@ -65,6 +66,25 @@ public class AuraPylonBlock extends BaseEntityBlock {
         return SHAPE;
     }
 
+    /** A wand on any of the four blocks binds the pylon, as in the original. */
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof ItemWand && state.getValue(PART) == Part.LOOSE) {
+            for (int up = 1; up <= 3; up++) {
+                BlockState above = level.getBlockState(pos.above(up));
+                if (above.is(GDRegistry.AURA_PYLON_PEAK.get())) {
+                    InteractionResult formed = tryForm(stack, level, pos.above(up), player);
+                    return formed == InteractionResult.PASS ? super.useItemOn(stack, state, level, pos, player, hand, hit) : formed;
+                }
+                if (!above.is(this)) {
+                    break;
+                }
+            }
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
     /** Called by the peak: forms the pylon below it if three loose pylons stand there and the wand can pay. */
     static InteractionResult tryForm(ItemStack wand, Level level, BlockPos peak, Player player) {
         if (!(wand.getItem() instanceof ItemWand)) {
@@ -79,7 +99,10 @@ public class AuraPylonBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(wand, player, GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()), true, false)) {
+        if (!GDResearch.require(player, "aura_pylon")) {
+            return InteractionResult.FAIL;
+        }
+        if (!GDDataMaps.payToForm(wand, player, GDRegistry.AURA_PYLON.get())) {
             player.sendOverlayMessage(Component.translatable("gadomancyawakened.pylon.no_vis"));
             return InteractionResult.FAIL;
         }

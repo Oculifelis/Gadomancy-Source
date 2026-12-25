@@ -1,5 +1,6 @@
 package com.gadomancyawakened.aura;
 
+import com.gadomancyawakened.GDResearch;
 import com.gadomancyawakened.GDComponents;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
@@ -58,15 +59,24 @@ public final class AuraCoreRitual {
         int blocks;
         int age;
 
-        Ritual(ServerLevel level, ItemEntity core, Map<Holder<IAspect>, Integer> start) {
+        Ritual(ServerLevel level, ItemEntity core, BlockPos centre, Map<Holder<IAspect>, Integer> start) {
             this.level = level;
             this.core = core;
-            this.centre = core.blockPosition();
+            this.centre = centre;
             this.totals.putAll(start);
             List<BlockPos> all = new ArrayList<>();
             BlockPos.betweenClosed(centre.offset(-RANGE, -RANGE, -RANGE), centre.offset(RANGE, RANGE, RANGE)).forEach(p -> all.add(p.immutable()));
             Collections.shuffle(all, new Random(centre.asLong()));
             this.cells = all;
+        }
+
+        /** Writes how far it has got onto the core. */
+        void save() {
+            Map<ResourceKey<IAspect>, Integer> saved = new HashMap<>();
+            totals.forEach((aspect, amount) -> aspect.unwrapKey().ifPresent(key -> saved.put(key, amount)));
+            ItemStack stack = core.getItem().copy();
+            stack.set(GDComponents.CORE_RITUAL.get(), new CoreRitualState(centre, age, blocks, saved));
+            core.setItem(stack);
         }
     }
 
@@ -77,27 +87,51 @@ public final class AuraCoreRitual {
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onUse);
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onTick);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.LevelEvent.Unload event) -> {
-            if (event.getLevel() instanceof ServerLevel level) RUNNING.removeIf(r -> r.level == level);
+            if (event.getLevel() instanceof ServerLevel level) RUNNING.removeIf(r -> r.level == level); // saved on their cores
         });
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onJoin);
         NeoForge.EVENT_BUS.addListener(AuraCoreRitual::onStopping);
     }
 
     /**
-     * A ritual lives only in memory. A blank core that comes back from disk has no ritual any more, so it is made
-     * pickable at once (earlier versions saved a mid-ritual core locked for good).
+     * A core that comes back from disk in the middle of its ritual goes on with it, as in the original. Any other blank
+     * core that comes back locked is made pickable (earlier versions could leave one locked for good).
      */
     private static void onJoin(EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() && event.getEntity() instanceof ItemEntity item) {
+        if (!(event.getEntity() instanceof ItemEntity item) || !(event.getLevel() instanceof ServerLevel level)
+                || !item.getItem().is(GDRegistry.AURA_CORE.get())) {
+            return;
+        }
+        CoreRitualState saved = item.getItem().get(GDComponents.CORE_RITUAL.get());
+        if (saved != null && event.loadedFromDisk()) {
+            RUNNING.removeIf(r -> r.core.getUUID().equals(item.getUUID()));
+            RUNNING.add(resume(level, item, saved));
+        } else if (saved != null) {
+            // Something carried the core off mid-ritual: it is an ordinary blank core again.
+            ItemStack stack = item.getItem().copy();
+            stack.remove(GDComponents.CORE_RITUAL.get());
+            item.setItem(stack);
+        }
+        if (event.loadedFromDisk() && saved == null) {
             release(item);
         }
     }
 
-    /** Before the worlds save: the cores of unfinished rituals are unlocked and the rituals dropped. */
+    private static Ritual resume(ServerLevel level, ItemEntity core, CoreRitualState saved) {
+        var aspects = level.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY);
+        Map<Holder<IAspect>, Integer> totals = new HashMap<>();
+        saved.totals().forEach((key, amount) -> aspects.get(key).ifPresent(aspect -> totals.put(aspect, amount)));
+        Ritual r = new Ritual(level, core, saved.centre(), totals);
+        r.age = saved.age();
+        r.blocks = saved.blocks();
+        return r;
+    }
+
+    /** Before the worlds save, every running ritual is written onto its core. */
     private static void onStopping(ServerStoppingEvent event) {
         for (Ritual r : RUNNING) {
             if (r.core.isAlive()) {
-                r.core.setNoPickUpDelay();
+                r.save();
             }
         }
         RUNNING.clear();
@@ -132,7 +166,10 @@ public final class AuraCoreRitual {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (!WandVisHelper.payCosts(wand, event.getEntity(), source.cost(), true, false)) {
+        if (!GDResearch.require(event.getEntity(), "aura_core")) {
+            return;
+        }
+        if (!WandVisHelper.payCosts(wand, event.getEntity(), GDDataMaps.centivis(source.cost()), true, false)) {
             return;
         }
         BlockPos at = event.getPos();
@@ -144,7 +181,9 @@ public final class AuraCoreRitual {
         core.setPickUpDelay(2);
         Map<Holder<IAspect>, Integer> start = new HashMap<>();
         source.weights().forEach((k, v) -> start.put(server.registryAccess().lookupOrThrow(IAspect.REGISTRY_KEY).getOrThrow(k), v));
-        RUNNING.add(new Ritual(server, core, start));
+        Ritual ritual = new Ritual(server, core, core.blockPosition(), start);
+        ritual.save();
+        RUNNING.add(ritual);
     }
 
     private static void onTick(ServerTickEvent.Post event) {
@@ -154,9 +193,14 @@ public final class AuraCoreRitual {
                 it.remove();
                 continue;
             }
-            // An interrupted ritual leaves a recoverable core even if the chunk was saved mid-ritual.
             r.core.setPickUpDelay(2);
+            if (!r.level.shouldTickBlocksAt(r.core.blockPosition())) {
+                continue; // at the edge of the loaded area, reading the blocks round it would load more
+            }
             r.age++;
+            if (r.age % 20 == 0) {
+                r.save(); // the chunk can be unloaded or saved at any time
+            }
             if (r.age % 5 == 0) {
                 r.level.sendParticles(ParticleTypes.ENCHANT, r.core.getX(), r.core.getY() + 0.5, r.core.getZ(), 6, 0.6, 0.6, 0.6, 0.4);
             }
@@ -201,6 +245,7 @@ public final class AuraCoreRitual {
 
     private static void finish(Ritual r) {
         ItemStack result = r.core.getItem().copy();
+        result.remove(GDComponents.CORE_RITUAL.get());
         if (r.blocks >= REQUIRED && !r.totals.isEmpty()) {
             double avg = r.totals.values().stream().mapToInt(Integer::intValue).average().orElse(0);
             List<Map.Entry<Holder<IAspect>, Integer>> pool = r.totals.entrySet().stream().filter(e -> e.getValue() >= avg).toList();

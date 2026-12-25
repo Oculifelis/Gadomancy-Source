@@ -8,5 +8,32 @@
     }
   ],
   "type": "gadomancyawakened:sticky_jar",
-  "category": "misc"
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 10
+    }
+  ],
+  "key": {
+    "J": "#gadomancyawakened:stickable_jars",
+    "S": "minecraft:slime_ball"
+  },
+  "pattern": [
+    "J",
+    "S"
+  ],
+  "research": {
+    "entry": "gadomancyawakened:sticky_jar"
+  },
+  "result": {
+    "id": "thaumaturge:jar_normal",
+    "components": {
+      "gadomancyawakened:sticky": {}
+    }
+  },
+  "vis": 20
 }

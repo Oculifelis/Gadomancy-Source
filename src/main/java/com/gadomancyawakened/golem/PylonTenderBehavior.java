@@ -33,9 +33,13 @@ public final class PylonTenderBehavior implements ISealBehavior {
 
     /** Fetch task id to the jar it draws from. */
     private final Map<Integer, BlockPos> fetches = new HashMap<>();
-    /** Pour task id to the golem carrying the essentia. */
-    private final Map<Integer, UUID> pours = new HashMap<>();
+    /** Pour task id to the trip it finishes. */
+    private final Map<Integer, Trip> pours = new HashMap<>();
     private int clock;
+
+    /** The jar leaves its essentia only when the golem reaches the base, so a trip that is broken off loses nothing. */
+    private record Trip(UUID golem, BlockPos jar) {
+    }
 
     @Override
     public void tick(ServerLevel level, ISealEntity seal) {
@@ -73,9 +77,9 @@ public final class PylonTenderBehavior implements ISealBehavior {
 
     @Override
     public boolean canPerform(ISealEntity seal, IGolemAPI golem, Task task) {
-        UUID carrier = pours.get(task.id());
-        if (carrier != null) {
-            return carrier.equals(golem.asEntity().getUUID());
+        Trip trip = pours.get(task.id());
+        if (trip != null) {
+            return trip.golem().equals(golem.asEntity().getUUID());
         }
         if (fetches.containsKey(task.id())) {
             return true;
@@ -89,39 +93,45 @@ public final class PylonTenderBehavior implements ISealBehavior {
         task.end();
         AuraPylonBlockEntity base = base(level, seal);
         Holder<IAspect> aspect = base == null ? null : base.aspect();
-        if (pours.remove(task.id()) != null) {
-            if (aspect != null) {
-                // Anything that no longer fits (the base drew from pipes meanwhile) is lost, as when a jar overflows.
-                base.addEssentia(aspect, task.data(), Direction.DOWN);
+        Trip trip = pours.remove(task.id());
+        if (trip != null) {
+            if (aspect != null && pour(level, base, aspect, trip.jar())) {
                 golem.addRankXp(XP);
             }
             golem.swingArm();
             return true;
         }
         BlockPos jarPos = fetches.remove(task.id());
-        if (jarPos == null || aspect == null) {
-            return true;
-        }
-        IEssentiaStorage jar = level.getCapability(EssentiaCapabilities.STORAGE, jarPos, Direction.UP);
-        int want = Math.min(TRIP, room(base));
-        int got = 0;
-        if (jar != null && want > 0) {
-            try (Transaction tx = Transaction.openRoot()) {
-                got = jar.extract(aspect, want, tx);
-                tx.commit();
-            }
-        }
-        if (got <= 0) {
+        if (jarPos == null || aspect == null || room(base) <= 0 || stock(level, jarPos, aspect) <= 0) {
             return true;
         }
         golem.swingArm();
         Task pour = Task.atBlock(seal.pos(), seal.pos().pos());
         pour.setPriority(seal.priority());
-        pour.setData(got);
         pour.assignTo(golem.asEntity().getUUID());
         GolemHelper.addGolemTask(level, pour);
-        pours.put(pour.id(), golem.asEntity().getUUID());
+        pours.put(pour.id(), new Trip(golem.asEntity().getUUID(), jarPos));
         return true;
+    }
+
+    /** Moves one load of the base's own aspect, never more than the base has room for. */
+    private static boolean pour(ServerLevel level, AuraPylonBlockEntity base, Holder<IAspect> aspect, BlockPos jarPos) {
+        int want = Math.min(TRIP, room(base));
+        if (want <= 0 || !level.hasChunkAt(jarPos)) {
+            return false;
+        }
+        IEssentiaStorage jar = level.getCapability(EssentiaCapabilities.STORAGE, jarPos, Direction.UP);
+        int got = 0;
+        if (jar != null) {
+            try (Transaction tx = Transaction.openRoot()) {
+                got = jar.extract(aspect, want, tx);
+                tx.commit();
+            }
+        }
+        if (got > 0) {
+            base.addEssentia(aspect, got, Direction.DOWN);
+        }
+        return got > 0;
     }
 
     @Override

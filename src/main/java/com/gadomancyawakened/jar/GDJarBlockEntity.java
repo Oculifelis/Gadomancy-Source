@@ -27,7 +27,9 @@ import org.jspecify.annotations.Nullable;
  * A Thaumaturge jar with Gadomancy's extras: an optional remote network id (Remote Jar) and, for sticky jars, a mount
  * face. A sticky jar's "bottom" is the face it is stuck to, so tube faces are turned round to match, and it pulls from
  * whatever sits at its mouth instead of from above. Void sticky jars and voiding jar tiers keep the void jar's overflow rules; a
- * jar_tier data map entry sets the capacity.
+ * jar_tier data map entry sets the capacity. A sticky trash jar (Thaumaturgic Exploration's, as in the original) works
+ * as Exploration's: it connects on every side, draws with a weak suction of 8, keeps nothing and destroys whatever
+ * essentia reaches it; items and fluids put into it are destroyed too (GDRegistry).
  */
 public class GDJarBlockEntity extends AbstractBlockEntityJar {
     private static final int PULL_PERIOD = 5;
@@ -59,6 +61,13 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
         setChanged();
     }
 
+    /** Suction of Exploration's trash jar. */
+    private static final int TRASH_SUCTION = 8;
+
+    public boolean trash() {
+        return kind() == JarKind.TRASH;
+    }
+
     private JarKind kind() {
         BlockState state = getBlockState();
         return state.hasProperty(StickyJarBlock.KIND) ? state.getValue(StickyJarBlock.KIND) : JarKind.REMOTE;
@@ -71,7 +80,7 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     /** Void jars, sticky or a tier marked voids, take everything that matches and lose what does not fit. */
     private boolean voids() {
         GDDataMaps.JarTier tier = tier();
-        return tier != null ? tier.voids() : kind() == JarKind.VOID;
+        return tier != null ? tier.voids() : kind() == JarKind.VOID || kind() == JarKind.TRASH;
     }
 
     @Override
@@ -133,6 +142,9 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     protected int doAddToContainer(ResourceKey<IAspect> key, int requested) {
+        if (trash()) {
+            return 0;
+        }
         if (!voids()) {
             return super.doAddToContainer(key, requested);
         }
@@ -164,36 +176,37 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     public boolean isConnectable(Direction face) {
-        return super.isConnectable(local(face));
+        return trash() || super.isConnectable(local(face));
     }
 
     @Override
     public boolean canInputFrom(Direction face) {
-        return super.canInputFrom(local(face));
+        return trash() || super.canInputFrom(local(face));
     }
 
     @Override
     public boolean canOutputTo(Direction face) {
-        return super.canOutputTo(local(face));
+        return !trash() && super.canOutputTo(local(face));
     }
 
     @Override
     public @Nullable Holder<IAspect> getSuctionType(@Nullable Direction face) {
-        return super.getSuctionType(local(face));
+        return trash() ? null : super.getSuctionType(local(face));
     }
 
     @Override
     public int getSuctionAmount(@Nullable Direction face) {
-        return super.getSuctionAmount(local(face));
+        return trash() ? TRASH_SUCTION : super.getSuctionAmount(local(face));
     }
 
     @Override
     public int takeEssentia(Holder<IAspect> type, int requested, Direction face) {
-        return super.takeEssentia(type, requested, local(face));
+        return trash() ? 0 : super.takeEssentia(type, requested, local(face));
     }
 
     @Override
     public int spaceFor(Holder<IAspect> type, Direction face) {
+        if (trash()) return Integer.MAX_VALUE;
         if (voids() && local(face) == Direction.UP && type.unwrapKey().isPresent() && accepts(type)
                 && (amount() == 0 || type.is(aspectKey()))) return Integer.MAX_VALUE;
         return super.spaceFor(type, local(face));
@@ -201,17 +214,17 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     public int addEssentia(Holder<IAspect> type, int requested, Direction face) {
-        return super.addEssentia(type, requested, local(face));
+        return trash() ? requested : super.addEssentia(type, requested, local(face));
     }
 
     @Override
     public @Nullable Holder<IAspect> getEssentiaType(@Nullable Direction face) {
-        return super.getEssentiaType(local(face));
+        return trash() ? null : super.getEssentiaType(local(face));
     }
 
     @Override
     public int getEssentiaAmount(@Nullable Direction face) {
-        return super.getEssentiaAmount(local(face));
+        return trash() ? 0 : super.getEssentiaAmount(local(face));
     }
 
     @Override

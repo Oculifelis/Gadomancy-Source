@@ -8,8 +8,7 @@
       "effect": "minecraft:health_boost",
       "amplifier": 1,
       "add": 5,
-      "cap": 4800,
-      "targets": "players"
+      "cap": 4800
     }
   ]
 }

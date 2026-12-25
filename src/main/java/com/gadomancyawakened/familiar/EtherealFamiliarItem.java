@@ -1,11 +1,13 @@
 package com.gadomancyawakened.familiar;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.util.RandomSource;
+import com.gadomancyawakened.GDResearch;
 import com.gadomancyawakened.GDComponents;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
-import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,8 +38,8 @@ import top.theillusivec4.curios.api.type.capability.ICurioItem;
 /**
  * Ethereal Familiar: a charm (Curios) whose wisp zaps hostile mobs near its wearer. Without augments it hits one mob
  * for 1 magic damage within 6 blocks every 32 ticks, for free. Augments raise damage (+1.1 per level), range (+1.8),
- * speed (-6 ticks) and add an element; each attack then costs the augments' vis from a wand in the hotbar, paid only
- * one time in three. Numbers from Gadomancy 1.5.17's FamiliarController.
+ * speed (-6 ticks) and add an element; each attack then costs the augments' vis from a carried wand, paid only one time
+ * in three. Targets are picked at random among the hostile mobs in reach. Wearing it takes the Ethereal Familiar research. Numbers from Gadomancy 1.5.17's FamiliarController.
  */
 public class EtherealFamiliarItem extends Item implements ICurioItem {
     private static final Map<Player, Integer> COOLDOWNS = new WeakHashMap<>();
@@ -53,6 +55,9 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
     @Override
     public void curioTick(SlotContext slot, ItemStack stack) {
         if (!(slot.entity() instanceof Player player) || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (!FamiliarUpkeep.awake(level, player)) {
             return;
         }
         FamiliarData data = data(stack);
@@ -101,11 +106,10 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
         }
         Map<ResourceKey<IAspect>, Integer> cost = cost(data);
         boolean free = cost.isEmpty() || player.isCreative();
-        if (!free && !WandVisHelper.consumeSpecificFromHotbar(player, cost, level.getRandom().nextInt(3) == 0)) {
+        if (!free && !FamiliarVis.pay(player, cost, level.getRandom().nextInt(3) == 0)) {
             return;
         }
-        found.sort(Comparator.comparingDouble(player::distanceToSqr));
-        for (LivingEntity target : found.subList(0, Math.min(targets, found.size()))) {
+        for (LivingEntity target : pick(found, targets, level.getRandom())) {
             boolean hurt = target.hurtServer(level, level.damageSources().indirectMagic(player, player), Math.max(0.1F, damage));
             onHit(level, player, target, element, el);
             Vec3 from = player.position().add(0, 1.9, 0);
@@ -120,6 +124,27 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
         }
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.6F);
         COOLDOWNS.put(player, cooldown);
+    }
+
+    /** Up to {@code count} of the mobs in reach, picked at random as in the original. */
+    static List<LivingEntity> pick(List<LivingEntity> found, int count, RandomSource random) {
+        List<LivingEntity> left = new ArrayList<>(found);
+        List<LivingEntity> picked = new ArrayList<>();
+        while (picked.size() < count && !left.isEmpty()) {
+            picked.add(left.remove(random.nextInt(left.size())));
+        }
+        return picked;
+    }
+
+    /** The entry a player must have finished to put this familiar on, or null for none. Taking it off is never refused. */
+    protected @Nullable String wearResearch() {
+        return "ethereal_familiar";
+    }
+
+    @Override
+    public boolean canEquip(SlotContext slot, ItemStack stack) {
+        String entry = wearResearch();
+        return slot.entity() instanceof Player player && (entry == null || GDResearch.knows(player, entry));
     }
 
     private static Map<ResourceKey<IAspect>, Integer> cost(FamiliarData data) {
@@ -140,7 +165,7 @@ public class EtherealFamiliarItem extends Item implements ICurioItem {
                 }
             }
             case FIRE -> {
-                target.igniteForTicks(14 << lvl);
+                target.igniteForSeconds(14 << lvl);
                 if (lvl >= 3) {
                     target.addEffect(new MobEffectInstance(TTMobEffects.SUN_SCORNED, 1200, 2));
                 }

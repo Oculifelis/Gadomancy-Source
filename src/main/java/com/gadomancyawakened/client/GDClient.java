@@ -29,6 +29,10 @@ public final class GDClient {
             modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
                     event.register(GDRegistry.ARCANE_PACKAGER_MENU.get(), ArcanePackagerScreen::new));
         }
+        if (com.gadomancyawakened.GDSwitches.idOn("infusion_claw")) {
+            modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) ->
+                    event.register(GDRegistry.INFUSION_CLAW_MENU.get(), InfusionClawScreen::new));
+        }
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {

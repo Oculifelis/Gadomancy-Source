@@ -40,7 +40,8 @@
       "text": "research.gadomancyawakened.portal_creator.stage_1",
       "recipes": [
         "gadomancyawakened:infusion/rift_key"
-      ]
+      ],
+      "warp": 4
     }
   ],
   "note_aspects": [

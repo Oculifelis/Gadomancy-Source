@@ -18,4 +18,6 @@ public final class GDTags {
 
     private GDTags() {
     }
+    /** Blocks the Infusion Claw changes as Salis Mundus would. */
+    public static final TagKey<Block> CLAW_SALIS_TARGETS = TagKey.create(Registries.BLOCK, GadomancyAwakened.id("claw_salis_targets"));
 }

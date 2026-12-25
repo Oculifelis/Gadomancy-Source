@@ -135,6 +135,8 @@ public final class GDRegistry {
     public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MODID);
     public static final DeferredHolder<MenuType<?>, MenuType<ArcanePackagerMenu>> ARCANE_PACKAGER_MENU = menu("arcane_packager",
             () -> new MenuType<>(ArcanePackagerMenu::new, FeatureFlags.VANILLA_SET));
+    public static final DeferredHolder<MenuType<?>, MenuType<com.gadomancyawakened.machine.InfusionClawMenu>> INFUSION_CLAW_MENU = menu("infusion_claw",
+            () -> new MenuType<>(com.gadomancyawakened.machine.InfusionClawMenu::new, FeatureFlags.VANILLA_SET));
     public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE = plainItem("arcane_package",
             p -> new ArcanePackageItem(p.stacksTo(1)));
     public static final DeferredItem<ArcanePackageItem> ARCANE_PACKAGE_ESSENTIA = plainItem("arcane_package_essentia",
@@ -183,6 +185,9 @@ public final class GDRegistry {
             () -> FamiliarRecipe.SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ArmorRecipe>> ARMOR_RECIPE = SERIALIZERS.register("armor",
             () -> ArmorRecipe.SERIALIZER);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<com.gadomancyawakened.item.DisguiseRecipe>> DISGUISE_RECIPE = SERIALIZERS.register(
+            "armor_disguise", () -> com.gadomancyawakened.item.DisguiseRecipe.SERIALIZER);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.gadomancyawakened"))
@@ -241,7 +246,22 @@ public final class GDRegistry {
         SERIALIZERS.register(bus);
         MENUS.register(bus);
         bus.addListener(GDRegistry::registerCapabilities);
+        bus.addListener(GDRegistry::nameSacred);
     }
+
+    /** The original's Sacred rarity: the aura items' names are written in gold. */
+    private static void nameSacred(net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) {
+        for (String id : List.of("aura_core", "aura_pylon", "aura_pylon_peak", "essentia_compressor", "knowledge_book", "ethereal_familiar")) {
+            net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(GadomancyAwakened.id(id)).ifPresent(item ->
+                    event.modify(item, (components, registries, self) -> components.set(net.minecraft.core.component.DataComponents.ITEM_NAME,
+                            Component.translatable(item.getDescriptionId()).withStyle(net.minecraft.ChatFormatting.GOLD))));
+        }
+    }
+
+    private static final net.neoforged.neoforge.transfer.VoidingResourceHandler<net.neoforged.neoforge.transfer.item.ItemResource> VOID_ITEMS =
+            new net.neoforged.neoforge.transfer.VoidingResourceHandler<>(net.neoforged.neoforge.transfer.item.ItemResource.EMPTY);
+    private static final net.neoforged.neoforge.transfer.VoidingResourceHandler<net.neoforged.neoforge.transfer.fluid.FluidResource> VOID_FLUIDS =
+            new net.neoforged.neoforge.transfer.VoidingResourceHandler<>(net.neoforged.neoforge.transfer.fluid.FluidResource.EMPTY);
 
     private static void registerCapabilities(RegisterCapabilitiesEvent event) {
         if (ARCANE_DROPPER_BE.isBound()) {
@@ -250,9 +270,22 @@ public final class GDRegistry {
         for (DeferredHolder<BlockEntityType<?>, BlockEntityType<GDJarBlockEntity>> holder : List.of(REMOTE_JAR_BE, STICKY_JAR_BE)) {
             if (holder.isBound()) {
                 event.registerBlockEntity(EssentiaCapabilities.TRANSPORT, holder.get(), (be, side) -> be);
+                // Thaumaturge finds jars for infusion, goggles and the compressor through this, as for its own jars.
+                event.registerBlockEntity(com.leclowndu93150.thaumaturge.api.aspect.AspectCapabilities.CONTAINER, holder.get(), (be, side) -> be);
                 event.registerBlockEntity(EssentiaCapabilities.STORAGE, holder.get(), (be, side) -> side == null ? null : be.storage(side));
             }
         }
+        if (STICKY_JAR_BE.isBound()) {
+            // A sticky trash jar destroys items and fluids put into it, as Exploration's trash jar does.
+            event.registerBlockEntity(Capabilities.Item.BLOCK, STICKY_JAR_BE.get(), (be, side) -> be.trash() ? VOID_ITEMS : null);
+            event.registerBlockEntity(Capabilities.Fluid.BLOCK, STICKY_JAR_BE.get(), (be, side) -> be.trash() ? VOID_FLUIDS : null);
+        }
+        readout(event, AURA_PYLON_BE);
+        readout(event, ESSENTIA_COMPRESSOR_BE);
+        readout(event, NODE_MANIPULATOR_BE);
+        readout(event, BLOCK_PROTECTOR_BE);
+        readout(event, ARCANE_PACKAGER_BE);
+        readout(event, KNOWLEDGE_BOOK_BE);
         transport(event, BLOCK_PROTECTOR_BE);
         transport(event, NODE_STABILISER_BE);
         transport(event, ESSENTIA_COMPRESSOR_BE);
@@ -260,9 +293,22 @@ public final class GDRegistry {
         transport(event, COMPRESSOR_PORT_BE);
         transport(event, ARCANE_PACKAGER_BE);
         transport(event, AURA_PYLON_BE);
+        if (INFUSION_CLAW_BE.isBound()) {
+            event.registerBlockEntity(Capabilities.Item.BLOCK, INFUSION_CLAW_BE.get(),
+                    (be, side) -> side == null ? null : new WorldlyContainerWrapper(be, side));
+        }
         if (ARCANE_PACKAGER_BE.isBound()) {
             event.registerBlockEntity(Capabilities.Item.BLOCK, ARCANE_PACKAGER_BE.get(),
                     (be, side) -> side == null ? null : new WorldlyContainerWrapper(be, side));
+        }
+    }
+
+    /** Goggles and the thaumometer show what the machine holds; nothing can be put in or taken out this way. */
+    private static <T extends net.minecraft.world.level.block.entity.BlockEntity & com.gadomancyawakened.machine.Readout.Source> void readout(
+            RegisterCapabilitiesEvent event, DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> holder) {
+        if (holder.isBound()) {
+            event.registerBlockEntity(com.leclowndu93150.thaumaturge.api.aspect.AspectCapabilities.CONTAINER, holder.get(),
+                    (be, side) -> new com.gadomancyawakened.machine.Readout(be.readout()));
         }
     }
 

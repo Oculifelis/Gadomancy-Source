@@ -1,5 +1,7 @@
 package com.gadomancyawakened.machine;
 
+import net.minecraft.world.InteractionHand;
+import com.leclowndu93150.thaumaturge.registry.TTItems;
 import com.gadomancyawakened.GDRegistry;
 import com.gadomancyawakened.GDTags;
 import com.mojang.serialization.MapCodec;
@@ -28,8 +30,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Book of Knowledge: sits on an arcane pedestal with open air above, burns Cognitio and studies one research category
- * for the player who placed it. Sneak-use to change the category, use to read its progress.
+ * Book of Knowledge: sits on an arcane pedestal with open air above, burns Cognitio, and finishes research notes left near
+ * it or studies one research category for the player who placed it. Use it to open the Thaumonomicon, sneak-use it to
+ * change the category and read its progress.
  */
 public class KnowledgeBookBlock extends BaseEntityBlock {
     public static final MapCodec<KnowledgeBookBlock> CODEC = simpleCodec(KnowledgeBookBlock::new);
@@ -77,12 +80,11 @@ public class KnowledgeBookBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof KnowledgeBookBlockEntity book)) {
             return InteractionResult.PASS;
         }
-        if (player instanceof ServerPlayer sp) {
-            if (player.isShiftKeyDown()) {
-                book.cycleCategory(sp);
-            } else {
-                book.report(sp);
-            }
+        if (!player.isShiftKeyDown()) {
+            // As in the original it opens like any other Thaumonomicon.
+            TTItems.THAUMONOMICON.get().use(level, player, InteractionHand.MAIN_HAND);
+        } else if (player instanceof ServerPlayer sp) {
+            book.cycleCategory(sp);
         }
         return InteractionResult.SUCCESS;
     }

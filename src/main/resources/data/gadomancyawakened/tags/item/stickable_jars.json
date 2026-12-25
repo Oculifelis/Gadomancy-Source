@@ -1,0 +1,14 @@
+{
+  "values": [
+    "thaumaturge:jar_normal",
+    "thaumaturge:jar_void",
+    {
+      "id": "gadomancyawakened:remote_jar",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicexploration:trash_jar",
+      "required": false
+    }
+  ]
+}

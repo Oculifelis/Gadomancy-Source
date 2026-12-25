@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8.5",
+  "package": "com.gadomancyawakened.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "CreeperAccessor"
+  ],
+  "client": [],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

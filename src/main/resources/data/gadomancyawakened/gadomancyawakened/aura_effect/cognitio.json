@@ -6,7 +6,9 @@
     {
       "type": "knowledge",
       "chance": 0.025,
-      "category": "thaumaturge:auromancy"
+      "category": "thaumaturge:auromancy",
+      "rolls": 6,
+      "warp_chance": 0.05
     }
   ]
 }

@@ -1,5 +1,7 @@
 package com.gadomancyawakened.aura;
 
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.gadomancyawakened.machine.ReadoutBlockEntity;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.gadomancyawakened.machine.MachineEssentiaTransport;
@@ -47,7 +49,7 @@ import org.jspecify.annotations.Nullable;
  * of different aspects close enough together also run any matching {@link AuraMix} over the box where their auras
  * overlap.
  */
-public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentiaTransport {
+public class AuraPylonBlockEntity extends ReadoutBlockEntity implements MachineEssentiaTransport {
     public static final int CAPACITY = 15;
     private static final int SUCTION = 64;
 
@@ -98,6 +100,24 @@ public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentia
         return a == null ? null : a.aspect();
     }
 
+    /** The base holds the pylon's essentia; goggles read it off any part. */
+    @Override
+    protected AspectList held() {
+        Holder<IAspect> aspect = part() == Part.BASE && essentia > 0 ? aspect() : null;
+        return aspect == null ? AspectList.EMPTY : AspectList.of(new AspectInstance(aspect, essentia));
+    }
+
+    @Override
+    public AspectList readout() {
+        AuraPylonBlockEntity base = switch (part()) {
+            case CORE -> at(worldPosition.below(2));
+            case SHAFT -> at(worldPosition.below());
+            case BASE -> this;
+            case LOOSE -> null;
+        };
+        return base == null || base.part() != Part.BASE ? AspectList.EMPTY : base == this ? super.readout() : base.readout();
+    }
+
     public ItemStack upgrade() {
         AuraPylonBlockEntity core = core();
         return core == null ? ItemStack.EMPTY : core.upgrade;
@@ -145,6 +165,9 @@ public class AuraPylonBlockEntity extends BlockEntity implements MachineEssentia
         }
         switch (be.part()) {
             case BASE -> {
+                if (be.clock % 5 == 0) {
+                    be.refreshReadout();
+                }
                 if (be.clock % 16 == 0 && be.essentia < CAPACITY) {
                     be.pull(level, pos);
                 }

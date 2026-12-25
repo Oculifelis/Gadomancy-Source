@@ -74,6 +74,31 @@
       "model": "gadomancyawakened:block/remote_jar",
       "x": 90,
       "y": 270
+    },
+    "kind=trash,mount=down": {
+      "model": "gadomancyawakened:block/sticky_trash_jar"
+    },
+    "kind=trash,mount=up": {
+      "model": "gadomancyawakened:block/sticky_trash_jar",
+      "x": 180
+    },
+    "kind=trash,mount=north": {
+      "model": "gadomancyawakened:block/sticky_trash_jar",
+      "x": 270
+    },
+    "kind=trash,mount=south": {
+      "model": "gadomancyawakened:block/sticky_trash_jar",
+      "x": 90
+    },
+    "kind=trash,mount=west": {
+      "model": "gadomancyawakened:block/sticky_trash_jar",
+      "x": 90,
+      "y": 90
+    },
+    "kind=trash,mount=east": {
+      "model": "gadomancyawakened:block/sticky_trash_jar",
+      "x": 90,
+      "y": 270
     }
   }
 }

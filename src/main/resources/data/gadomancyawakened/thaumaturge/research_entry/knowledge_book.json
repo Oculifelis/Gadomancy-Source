@@ -37,7 +37,8 @@
       "text": "research.gadomancyawakened.knowledge_book.stage_1",
       "recipes": [
         "gadomancyawakened:arcane/knowledge_book"
-      ]
+      ],
+      "warp": 1
     }
   ],
   "note_aspects": [

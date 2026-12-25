@@ -24,6 +24,7 @@ public final class GadomancyAwakened {
     public GadomancyAwakened(IEventBus modBus, ModContainer container, Dist dist) {
         // Startup switches load here, before anything below decides what to register.
         container.registerConfig(ModConfig.Type.STARTUP, GDSwitches.SPEC);
+        container.registerConfig(ModConfig.Type.COMMON, GDConfig.SPEC);
         GDConditions.register(modBus);
         LegacyIds.register(modBus);
         GDGolems.register(modBus); // first: its items join GDRegistry.ITEMS before that registers
@@ -41,12 +42,21 @@ public final class GadomancyAwakened {
         if (GDSwitches.on("remote_jars")) {
             JarNetworks.register();
         }
+        // Armour already disguised keeps its tooltip line and can still be cleaned when the disguise switch is off.
+        com.gadomancyawakened.item.DisguiseRemoval.register();
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(com.gadomancyawakened.item.ArmorRecipe::onTooltip);
         GDDataMaps.register(modBus);
         if (GDSwitches.on("block_protector")) {
             com.gadomancyawakened.machine.Protectors.register();
         }
+        com.gadomancyawakened.machine.ClawTarget.register(com.gadomancyawakened.machine.ClawTarget.MATRIX);
+        com.gadomancyawakened.machine.ClawTarget.register(new com.gadomancyawakened.machine.SalisTarget());
         com.gadomancyawakened.aura.AuraCoreRitual.register();
+        com.gadomancyawakened.aura.CoreResearch.register(modBus);
         com.gadomancyawakened.node.GrowingNodes.register(modBus);
+        if (GDSwitches.on("nodes")) {
+            com.gadomancyawakened.node.GrowingResearch.register(modBus);
+        }
         modBus.addListener((net.neoforged.neoforge.registries.DataPackRegistryEvent.NewRegistry event) ->
                 event.dataPackRegistry(com.gadomancyawakened.node.NodeOutcome.REGISTRY_KEY, com.gadomancyawakened.node.NodeOutcome.CODEC));
         // Synced (network codec = the full codec) so the optional JEI plugin can list the auras on a server too.
@@ -79,6 +89,14 @@ public final class GadomancyAwakened {
         if (event.getPackType() == net.minecraft.server.packs.PackType.SERVER_DATA && GDSwitches.on("maze")) {
             event.addPackFinders(id("resourcepacks_data/keeper_maze"), net.minecraft.server.packs.PackType.SERVER_DATA,
                     net.minecraft.network.chat.Component.translatable("pack.gadomancyawakened.keeper_maze"),
+                    net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+                    net.minecraft.server.packs.repository.Pack.Position.TOP);
+        }
+        // The sticky trash jar's model points at Thaumaturgic Exploration's trash jar only while that mod is loaded.
+        if (event.getPackType() == net.minecraft.server.packs.PackType.CLIENT_RESOURCES && GDSwitches.on("sticky_jars")
+                && net.neoforged.fml.ModList.get().isLoaded(com.gadomancyawakened.jar.JarKind.EXPLORATION)) {
+            event.addPackFinders(id("resourcepacks/exploration_trash_jar"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES,
+                    net.minecraft.network.chat.Component.literal("Gadomancy Awakened: sticky trash jars"),
                     net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
                     net.minecraft.server.packs.repository.Pack.Position.TOP);
         }

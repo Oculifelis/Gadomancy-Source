@@ -1,0 +1,33 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "golem_essentia",
+        "seal_essentia_draw"
+      ]
+    }
+  ],
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 5
+    }
+  ],
+  "catalyst": "thaumaturge:seal_blank",
+  "research": {
+    "entry": "gadomancyawakened:golem_essentia"
+  },
+  "result": {
+    "id": "gadomancyawakened:seal_essentia_draw"
+  }
+}

@@ -1,5 +1,6 @@
 package com.gadomancyawakened.machine;
 
+import com.gadomancyawakened.GDResearch;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
@@ -81,7 +82,10 @@ public class EssentiaCompressorBlock extends BaseEntityBlock {
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (!WandVisHelper.payCosts(stack, player, GDDataMaps.formCost(this), true, false)) {
+        if (!GDResearch.require(player, "essentia_compressor")) {
+            return InteractionResult.FAIL;
+        }
+        if (!GDDataMaps.payToForm(stack, player, this)) {
             player.sendOverlayMessage(Component.translatable("gadomancyawakened.compressor.no_vis"));
             return InteractionResult.FAIL;
         }
