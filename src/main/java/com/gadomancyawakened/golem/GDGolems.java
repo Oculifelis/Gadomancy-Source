@@ -8,6 +8,7 @@ import com.leclowndu93150.thaumaturge.api.golems.accessory.GolemAccessory;
 import com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealFilterMode;
 import com.leclowndu93150.thaumaturge.api.golems.seals.SealType;
+import com.leclowndu93150.thaumaturge.content.essentia.jar.AbstractBlockEntityJar;
 import com.leclowndu93150.thaumaturge.content.golem.ItemSealPlacer;
 import com.leclowndu93150.thaumaturge.registry.TTBlocks;
 import com.leclowndu93150.thaumaturge.registry.TTGolemTraits;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -75,6 +77,17 @@ public final class GDGolems {
     public static final DeferredHolder<SealType, SealType> NODE_WARDEN = seal("node_warden",
             () -> SealType.builder(NodeWardenBehavior::new).placer(SEAL_NODE_WARDEN).build());
 
+    public static final DeferredItem<ItemSealPlacer> SEAL_ESSENTIA_DRAW = GDRegistry.item("seal_essentia_draw",
+            p -> new ItemSealPlacer(GadomancyAwakened.id("essentia_draw"), p.stacksTo(16)));
+    public static final DeferredHolder<SealType, SealType> ESSENTIA_DRAW = seal("essentia_draw",
+            () -> SealType.builder(EssentiaDrawBehavior::new).filter(9, SealFilterMode.PLAIN)
+                    .placement((level, pos, face) -> EssentiaStores.of(level, pos) != null).placer(SEAL_ESSENTIA_DRAW).build());
+    public static final DeferredItem<ItemSealPlacer> SEAL_ESSENTIA_FILL = GDRegistry.item("seal_essentia_fill",
+            p -> new ItemSealPlacer(GadomancyAwakened.id("essentia_fill"), p.stacksTo(16)));
+    public static final DeferredHolder<SealType, SealType> ESSENTIA_FILL = seal("essentia_fill",
+            () -> SealType.builder(EssentiaFillBehavior::new).filter(9, SealFilterMode.PLAIN)
+                    .placement((level, pos, face) -> level.getBlockEntity(pos) instanceof AbstractBlockEntityJar).placer(SEAL_ESSENTIA_FILL).build());
+
     public static final GolemAccessory RUNIC_SHIELDING = new GolemAccessory(GadomancyAwakened.id("runic_shielding"), GolemAccessory.Group.NONE,
             0, 1.0F, 1.0F, 1.0F, 0, false, Optional.of(new GolemAccessoryBehaviors.RunicShield()));
     public static final GolemAccessory BODYGUARD = new GolemAccessory(GadomancyAwakened.id("bodyguard"), new GolemAccessory.Group(GadomancyAwakened.id("core")),
@@ -89,6 +102,10 @@ public final class GDGolems {
     public static void register(IEventBus bus) {
         MATERIALS.register(bus);
         SEALS.register(bus);
+        CarriedEssentia.init();
+        if (GDSwitches.on("essentia_seals")) {
+            NeoForge.EVENT_BUS.addListener(CarriedEssentia::onLeave);
+        }
     }
 
     /** Accessories live in a plain map in Thaumaturge, filled during common setup. */

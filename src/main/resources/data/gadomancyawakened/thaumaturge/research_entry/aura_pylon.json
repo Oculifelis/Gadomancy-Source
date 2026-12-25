@@ -98,5 +98,211 @@
       "amount": 4
     }
   ],
-  "complexity": 3
+  "complexity": 3,
+  "addenda": [
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.aer",
+      "required_research": [
+        "gadomancyawakened:aura/aer"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.alienis",
+      "required_research": [
+        "gadomancyawakened:aura/alienis"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.alkimia",
+      "required_research": [
+        "gadomancyawakened:aura/alkimia"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.aqua",
+      "required_research": [
+        "gadomancyawakened:aura/aqua"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.auram",
+      "required_research": [
+        "gadomancyawakened:aura/auram"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.aversio",
+      "required_research": [
+        "gadomancyawakened:aura/aversio"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.bestia",
+      "required_research": [
+        "gadomancyawakened:aura/bestia"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.cognitio",
+      "required_research": [
+        "gadomancyawakened:aura/cognitio"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.desiderium",
+      "required_research": [
+        "gadomancyawakened:aura/desiderium"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.exanimis",
+      "required_research": [
+        "gadomancyawakened:aura/exanimis"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.fabrico",
+      "required_research": [
+        "gadomancyawakened:aura/fabrico"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.gelum",
+      "required_research": [
+        "gadomancyawakened:aura/gelum"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.herba",
+      "required_research": [
+        "gadomancyawakened:aura/herba"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.humanus",
+      "required_research": [
+        "gadomancyawakened:aura/humanus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.ignis",
+      "required_research": [
+        "gadomancyawakened:aura/ignis"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.instrumentum",
+      "required_research": [
+        "gadomancyawakened:aura/instrumentum"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.lux",
+      "required_research": [
+        "gadomancyawakened:aura/lux"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.mortuus",
+      "required_research": [
+        "gadomancyawakened:aura/mortuus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.motus",
+      "required_research": [
+        "gadomancyawakened:aura/motus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.ordo",
+      "required_research": [
+        "gadomancyawakened:aura/ordo"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.perditio",
+      "required_research": [
+        "gadomancyawakened:aura/perditio"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.potentia",
+      "required_research": [
+        "gadomancyawakened:aura/potentia"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.praecantatio",
+      "required_research": [
+        "gadomancyawakened:aura/praecantatio"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.praemunio",
+      "required_research": [
+        "gadomancyawakened:aura/praemunio"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.sensus",
+      "required_research": [
+        "gadomancyawakened:aura/sensus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.spiritus",
+      "required_research": [
+        "gadomancyawakened:aura/spiritus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.tenebrae",
+      "required_research": [
+        "gadomancyawakened:aura/tenebrae"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.terra",
+      "required_research": [
+        "gadomancyawakened:aura/terra"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.ventus",
+      "required_research": [
+        "gadomancyawakened:aura/ventus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.victus",
+      "required_research": [
+        "gadomancyawakened:aura/victus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.vinculum",
+      "required_research": [
+        "gadomancyawakened:aura/vinculum"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.vitium",
+      "required_research": [
+        "gadomancyawakened:aura/vitium"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.vitreus",
+      "required_research": [
+        "gadomancyawakened:aura/vitreus"
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.aura_pylon.aura.volatus",
+      "required_research": [
+        "gadomancyawakened:aura/volatus"
+      ]
+    }
+  ]
 }

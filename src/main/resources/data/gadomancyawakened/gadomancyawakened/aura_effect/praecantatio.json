@@ -1,14 +1,14 @@
 {
   "aspect": "thaumaturge:praecantatio",
-  "interval": 8,
+  "interval": 4,
   "range": 8,
   "actions": [
     {
       "type": "mob_effect",
       "effect": "gadomancyawakened:vis_affinity",
-      "amplifier": 0,
+      "amplifier": 1,
       "add": 6,
-      "cap": 4800,
+      "cap": 6000,
       "targets": "players"
     }
   ]

@@ -1,5 +1,6 @@
 package com.gadomancyawakened.node;
 
+import com.gadomancyawakened.GDResearch;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -84,8 +85,10 @@ public class NodeManipulatorBlock extends BaseEntityBlock {
                 player.displayClientMessage(Component.translatable("gadomancyawakened.manipulator.incomplete"), true);
                 return ItemInteractionResult.FAIL;
             }
-            Map<ResourceKey<IAspect>, Integer> cost = GDDataMaps.formCost(this);
-            if (!WandVisHelper.payCosts(stack, player, cost, true, false)) {
+            if (!GDResearch.require(player, "node_manipulator")) {
+                return ItemInteractionResult.FAIL;
+            }
+            if (!GDDataMaps.payToForm(stack, player, this)) {
                 player.displayClientMessage(Component.translatable("gadomancyawakened.manipulator.no_vis"), true);
                 return ItemInteractionResult.FAIL;
             }

@@ -1,5 +1,11 @@
 package com.gadomancyawakened.golem;
 
+import com.leclowndu93150.thaumaturge.server.TTFakePlayer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import com.leclowndu93150.thaumaturge.api.golems.GolemHelper;
 import com.leclowndu93150.thaumaturge.api.golems.IGolemAPI;
 import com.leclowndu93150.thaumaturge.api.golems.seals.ISealBehavior;
@@ -21,8 +27,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -125,12 +133,12 @@ public final class ToolBreakBehavior implements ISealBehavior {
             return true;
         }
         tool = heldTool(golem, filter);
-        golem.asEntity().setItemSlot(EquipmentSlot.MAINHAND, tool);
+        wield(golem.asEntity(), tool);
         BlockState state = level.getBlockState(pos);
         if (task.life() < 10) {
             task.setLife(10);
         }
-        float speed = Math.max(1.0F, tool.getDestroySpeed(state));
+        float speed = Math.max(1.0F, digSpeed(tool, state));
         int strength = Math.max(1, (int) golem.properties().material().damage());
         int chip = Math.max(1, Mth.floor(speed * (1 + Math.min(6, strength)) * 0.75F));
         int left = task.data() - chip;
@@ -145,12 +153,57 @@ public final class ToolBreakBehavior implements ISealBehavior {
             return false;
         }
         level.destroyBlockProgress(breaker, pos, FINAL_CRACK);
-        Block.dropResources(state, level, pos, level.getBlockEntity(pos), golem.asEntity(), tool);
-        level.destroyBlock(pos, false, golem.asEntity());
-        tool.hurtAndBreak(1, level, golem.asEntity(), item -> {});
-        golem.addRankXp(XP);
+        if (dig(level, golem.asEntity(), pos, tool)) {
+            golem.addRankXp(XP);
+        }
         finish(task);
         return true;
+    }
+
+    /** The tool's speed on this block plus, as when a player digs with it, the speed its enchantments add (Efficiency). */
+    public static float digSpeed(ItemStack tool, BlockState state) {
+        float speed = tool.getDestroySpeed(state);
+        if (speed <= 1.0F) {
+            return speed;
+        }
+        double[] bonus = {0};
+        EnchantmentHelper.forEachModifier(tool, EquipmentSlot.MAINHAND, (attribute, modifier) -> {
+            if (attribute.is(Attributes.MINING_EFFICIENCY) && modifier.operation() == AttributeModifier.Operation.ADD_VALUE) {
+                bonus[0] += modifier.amount();
+            }
+        });
+        return speed + (float) bonus[0];
+    }
+
+    /**
+     * Breaks the block with the tool, unless spawn protection, a claim, a ward or another mod refuses. It asks as the same stand-in player
+     * Thaumaturge's own golems break blocks with, so one permission covers both.
+     */
+    public static boolean dig(ServerLevel level, LivingEntity golem, BlockPos pos, ItemStack tool) {
+        BlockState state = level.getBlockState(pos);
+        ServerPlayer standIn = TTFakePlayer.GOLEM.at(level, golem);
+        // The break event does not look at spawn protection or the world border, so that is asked first.
+        if (!standIn.mayInteract(level, pos)
+                || CommonHooks.fireBlockBreak(level, standIn.gameMode.getGameModeForPlayer(), standIn, pos, state).isCanceled()) {
+            return false;
+        }
+        BlockEntity contents = level.getBlockEntity(pos);
+        if (!level.destroyBlock(pos, false, golem)) {
+            return false;
+        }
+        Block.dropResources(state, level, pos, contents, golem, tool);
+        tool.hurtAndBreak(1, level, golem, item -> {});
+        return true;
+    }
+
+    /** Brings a held tool to the main hand. What was there moves to the other hand, so a golem with two hands keeps its load. */
+    public static void wield(LivingEntity golem, ItemStack tool) {
+        ItemStack held = golem.getMainHandItem();
+        if (held == tool) {
+            return;
+        }
+        golem.setItemSlot(EquipmentSlot.MAINHAND, tool);
+        golem.setItemSlot(EquipmentSlot.OFFHAND, held);
     }
 
     private void finish(Task task) {

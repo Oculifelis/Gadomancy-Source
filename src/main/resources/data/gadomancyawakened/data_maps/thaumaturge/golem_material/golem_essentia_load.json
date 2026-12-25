@@ -1,0 +1,10 @@
+{
+  "values": {
+    "thaumaturge:wood": 16,
+    "thaumaturge:clay": 31,
+    "thaumaturge:brass": 62,
+    "thaumaturge:iron": 125,
+    "thaumaturge:thaumium": 125,
+    "thaumaturge:void": 125
+  }
+}

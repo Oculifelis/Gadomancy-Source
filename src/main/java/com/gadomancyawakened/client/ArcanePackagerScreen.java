@@ -11,11 +11,11 @@ import net.minecraft.world.inventory.Slot;
 
 /** Packager screen, drawn from flat panels (no texture): three toggle buttons, a progress bar and the Fabrico gauge. */
 public class ArcanePackagerScreen extends AbstractContainerScreen<ArcanePackagerMenu> {
-    private static final int PANEL = 0xFFC6B89A;
-    private static final int EDGE_LIGHT = 0xFFF1E6C8;
-    private static final int EDGE_DARK = 0xFF5C4A33;
-    private static final int SLOT = 0xFF3A2F24;
-    private static final int SLOT_INNER = 0xFF8B7A5E;
+    static final int PANEL = 0xFFC6B89A;
+    static final int EDGE_LIGHT = 0xFFF1E6C8;
+    static final int EDGE_DARK = 0xFF5C4A33;
+    static final int SLOT = 0xFF3A2F24;
+    static final int SLOT_INNER = 0xFF8B7A5E;
     private static final int FABRICO = 0xFF9C6FD1;
 
     private Button essentia;

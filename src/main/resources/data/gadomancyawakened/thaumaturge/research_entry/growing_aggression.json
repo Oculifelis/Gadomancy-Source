@@ -1,0 +1,61 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "gadomancyawakened:enabled",
+      "ids": [
+        "growing_aggression",
+        "growing_nodes",
+        "randomization_lens"
+      ]
+    }
+  ],
+  "category": "gadomancyawakened:gadomancyawakened",
+  "name": "research.gadomancyawakened.growing_aggression.title",
+  "parents": [
+    "gadomancyawakened:growing_nodes"
+  ],
+  "column": 7,
+  "row": 0,
+  "icons": [
+    "gadomancyawakened:randomization_lens"
+  ],
+  "stages": [
+    {
+      "text": "research.gadomancyawakened.growing_aggression.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.gadomancyawakened.growing_aggression.stage_1",
+      "recipes": []
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 5
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "hidden"
+  ]
+}

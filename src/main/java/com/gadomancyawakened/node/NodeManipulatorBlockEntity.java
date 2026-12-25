@@ -1,5 +1,7 @@
 package com.gadomancyawakened.node;
 
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.gadomancyawakened.machine.ReadoutBlockEntity;
 import com.gadomancyawakened.GDDataMaps;
 import com.gadomancyawakened.GDRegistry;
 import com.gadomancyawakened.GDTags;
@@ -21,7 +23,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
  * it works for the lens's time and then changes the node. The better fed, the more likely bad outcomes are skipped.
  * Numbers from Gadomancy 1.5.17 (the Randomization Lens keeps the old focus's 70 and 300).
  */
-public class NodeManipulatorBlockEntity extends BlockEntity {
+public class NodeManipulatorBlockEntity extends ReadoutBlockEntity {
     public static final List<ResourceKey<IAspect>> PRIMALS = List.of(TTAspects.AER, TTAspects.TERRA, TTAspects.IGNIS,
             TTAspects.AQUA, TTAspects.ORDO, TTAspects.PERDITIO);
     private static final int STORE_MAX = 120;
@@ -96,7 +97,22 @@ public class NodeManipulatorBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** The vis gathered so far. */
+    @Override
+    protected AspectList held() {
+        AspectList all = AspectList.EMPTY;
+        for (int i = 0; i < store.length && level != null; i++) {
+            if (store[i] > 0) {
+                all = all.add(Aspects.resolve(level, PRIMALS.get(i)), store[i]);
+            }
+        }
+        return all;
+    }
+
     public static void tick(Level level, BlockPos pos, BlockState state, NodeManipulatorBlockEntity be) {
+        if (level.getGameTime() % 5 == 0) {
+            be.refreshReadout();
+        }
         if (!be.formed) {
             return;
         }

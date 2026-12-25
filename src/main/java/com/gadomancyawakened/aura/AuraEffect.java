@@ -41,6 +41,7 @@ public record AuraEffect(ResourceKey<IAspect> aspect, int interval, int range, L
         for (AuraAction action : actions) {
             action.apply(level, centre, r, box);
         }
+        AuraResearch.distribute(level, aspect, box);
     }
 
     public int scaledRange(float mult) {

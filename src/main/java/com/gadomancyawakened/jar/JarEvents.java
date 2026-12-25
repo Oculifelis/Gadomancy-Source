@@ -8,15 +8,21 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
@@ -31,14 +37,18 @@ public final class JarEvents {
         NeoForge.EVENT_BUS.addListener(JarEvents::onTooltip);
     }
 
-    static @Nullable JarKind kindOf(ItemStack stack) {
+    public static @Nullable JarKind kindOf(ItemStack stack) {
         if (stack.is(TTBlocks.JAR_NORMAL.get().asItem())) {
             return JarKind.NORMAL;
         }
         if (stack.is(TTBlocks.JAR_VOID.get().asItem())) {
             return JarKind.VOID;
         }
-        return GDRegistry.REMOTE_JAR.isBound() && stack.is(GDRegistry.REMOTE_JAR.get().asItem()) ? JarKind.REMOTE : null;
+        if (GDRegistry.REMOTE_JAR.isBound() && stack.is(GDRegistry.REMOTE_JAR.get().asItem())) {
+            return JarKind.REMOTE;
+        }
+        Item trash = JarKind.trashJar();
+        return trash != Items.AIR && stack.is(trash) ? JarKind.TRASH : null;
     }
 
     private static void onUseBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -58,15 +68,22 @@ public final class JarEvents {
         }
         BlockState jar = GDRegistry.STICKY_JAR.get().defaultBlockState()
                 .setValue(StickyJarBlock.MOUNT, face.getOpposite()).setValue(StickyJarBlock.KIND, kind);
-        if (!jar.canSurvive(level, target)) {
+        if (!jar.canSurvive(level, target) || !level.isUnobstructed(jar, target, CollisionContext.of(player))) {
             return;
         }
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
-        if (level.isClientSide()) {
+        if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (!level.setBlock(target, jar, 3)) {
+        // The game's own block placing asks these; a jar set from here has to ask them itself.
+        BlockSnapshot before = BlockSnapshot.create(level.dimension(), level, target);
+        if (!player.mayInteract(server, target) || !level.setBlock(target, jar, 3)) {
+            event.setCancellationResult(InteractionResult.FAIL);
+            return;
+        }
+        if (EventHooks.onBlockPlace(player, before, face)) {
+            before.restore(3);
             event.setCancellationResult(InteractionResult.FAIL);
             return;
         }

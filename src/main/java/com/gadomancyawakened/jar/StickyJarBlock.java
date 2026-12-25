@@ -30,7 +30,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A jar stuck to a wall or ceiling with slime. MOUNT is the face the jar's bottom rests against; KIND says which jar it
- * is (warded, void or remote), and it drops as that jar, still sticky and with its contents.
+ * is (warded, void, remote, or Thaumaturgic Exploration's trash jar), and it drops as that jar, still sticky and with its
+ * contents.
  */
 public class StickyJarBlock extends AbstractBlockJar {
     public static final MapCodec<StickyJarBlock> CODEC = simpleCodec(StickyJarBlock::new);

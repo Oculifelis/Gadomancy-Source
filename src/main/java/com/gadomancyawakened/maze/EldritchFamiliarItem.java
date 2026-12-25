@@ -1,5 +1,6 @@
 package com.gadomancyawakened.maze;
 
+import org.jetbrains.annotations.Nullable;
 import com.gadomancyawakened.familiar.EtherealFamiliarItem;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,12 @@ public class EldritchFamiliarItem extends EtherealFamiliarItem {
 
     public EldritchFamiliarItem(Properties properties) {
         super(properties);
+    }
+
+    /** Found in the maze rather than researched, so anyone who finds one can wear it. */
+    @Override
+    protected @Nullable String wearResearch() {
+        return null;
     }
 
     @Override

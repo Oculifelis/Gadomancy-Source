@@ -47,6 +47,24 @@
       "weights": {
         "thaumaturge:perditio": 60
       }
+    },
+    "#c:balanced_crystal_clusters": {
+      "cost": {
+        "thaumaturge:aer": 14,
+        "thaumaturge:terra": 14,
+        "thaumaturge:ignis": 14,
+        "thaumaturge:aqua": 14,
+        "thaumaturge:ordo": 14,
+        "thaumaturge:perditio": 14
+      },
+      "weights": {
+        "thaumaturge:aer": 10,
+        "thaumaturge:terra": 10,
+        "thaumaturge:ignis": 10,
+        "thaumaturge:aqua": 10,
+        "thaumaturge:ordo": 10,
+        "thaumaturge:perditio": 10
+      }
     }
   }
 }

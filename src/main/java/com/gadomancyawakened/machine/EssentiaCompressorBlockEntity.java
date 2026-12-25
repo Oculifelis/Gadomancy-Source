@@ -5,7 +5,12 @@ import com.gadomancyawakened.GDTags;
 import com.gadomancyawakened.machine.EssentiaCompressorBlock.Part;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
-import com.leclowndu93150.thaumaturge.api.aura.AuraHelper;
+import com.gadomancyawakened.effect.Taintplosion;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectCapabilities;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
+import com.leclowndu93150.thaumaturge.api.aspect.IAspectSource;
+import com.leclowndu93150.thaumaturge.content.effect.EffectDispatch;
 import com.leclowndu93150.thaumaturge.content.infusion.BlockEntityPedestal;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
@@ -31,14 +36,17 @@ import org.jetbrains.annotations.Nullable;
  * One part of a formed compressor. The bottom (master) stores essentia: each aspect has its own cap of
  * 200 + 350 x size, size 0..8. The middle exposes it to tubes on its four sides with suction 16. Every 40 ticks the
  * master looks within 3 blocks on its own level for a compressor pedestal holding an Element: Darkness, drinks it over
- * 400 ticks and grows by one; once grown it drags nearby entities towards itself. Values from Gadomancy 1.5.17.
- * A part that loses its partners bursts, spilling flux instead of the original's taint.
+ * 400 ticks and grows by one; once grown it drags nearby entities towards itself. Like the original it also draws one
+ * essentia every 10 ticks from a jar or other essentia source within 5 blocks that holds no more than it does in all.
+ * Values from Gadomancy 1.5.17. A part that loses its partners bursts in a taintplosion: flux goo and gas around it,
+ * and taint on the land when it held essentia.
  */
-public class EssentiaCompressorBlockEntity extends BlockEntity implements MachineEssentiaTransport {
+public class EssentiaCompressorBlockEntity extends ReadoutBlockEntity implements MachineEssentiaTransport {
     public static final int MAX_SIZE = 8;
     private static final int BASE_CAP = 200;
     private static final int CAP_STEP = (3000 - BASE_CAP) / MAX_SIZE;
     private static final int ABSORB_TICKS = 400;
+    private static final int SOURCE_RANGE = 5;
     private static final Codec<Map<ResourceKey<IAspect>, Integer>> STORE_CODEC =
             Codec.unboundedMap(ResourceKey.codec(IAspect.REGISTRY_KEY), Codec.INT);
 
@@ -47,6 +55,7 @@ public class EssentiaCompressorBlockEntity extends BlockEntity implements Machin
     private @Nullable BlockPos absorbing;
     private int absorbTime;
     private int clock;
+    private boolean pulling;
 
     public EssentiaCompressorBlockEntity(BlockPos pos, BlockState state) {
         super(GDRegistry.ESSENTIA_COMPRESSOR_BE.get(), pos, state);
@@ -88,19 +97,82 @@ public class EssentiaCompressorBlockEntity extends BlockEntity implements Machin
             return;
         }
         be.clock++;
+        if (be.clock % 10 == 0) {
+            be.refreshReadout();
+        }
+        if (be.clock % 10 == 0 && (be.pulling || be.clock % 100 == 0)) {
+            be.pulling = be.pullFromSources((ServerLevel) level);
+        }
         be.grow((ServerLevel) level);
         if (be.size > 0) {
             be.vortex(level);
         }
     }
 
-    /** Explodes (no block damage beyond the compressor itself) and leaves flux, more if it held essentia. */
+    /**
+     * The original's breakBlock: a taintplosion of strength 2 over 20 spots within 4 blocks (no block damage beyond the
+     * compressor itself), tainting the land one spot in two when the compressor held essentia.
+     */
     private void burst(ServerLevel level) {
-        int stored = store.values().stream().mapToInt(Integer::intValue).sum();
+        EssentiaCompressorBlockEntity m = master();
+        boolean held = !store.isEmpty() || m != null && !m.store.isEmpty();
         BlockPos at = worldPosition;
         level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
-        level.explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, 2.0F, Level.ExplosionInteraction.NONE);
-        AuraHelper.addFlux(level, at, stored > 0 ? 4.0F + Math.min(40.0F, stored / 50.0F) : 2.0F);
+        Taintplosion.blast(level, at, held, 2, 2.0F, 4, 20);
+    }
+
+    @Override
+    protected AspectList held() {
+        AspectList all = AspectList.EMPTY;
+        if (part() == Part.BOTTOM && level != null) {
+            for (Map.Entry<ResourceKey<IAspect>, Integer> e : store.entrySet()) {
+                all = all.add(Aspects.resolve(level, e.getKey()), e.getValue());
+            }
+        }
+        return all;
+    }
+
+    /** Goggles read the store off any part of the stack. */
+    @Override
+    public AspectList readout() {
+        EssentiaCompressorBlockEntity m = master();
+        return m == null ? AspectList.EMPTY : m == this ? super.readout() : m.readout();
+    }
+
+    /** Total essentia this (master) block holds. */
+    public int total() {
+        return store.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /**
+     * The original's searchForEssentia: one essentia from the first source within 5 blocks that holds no more essentia
+     * in all than this compressor and has an aspect this one still has room for. True when it drew some.
+     */
+    private boolean pullFromSources(ServerLevel level) {
+        int mine = total();
+        for (BlockPos p : BlockPos.betweenClosed(worldPosition.offset(-SOURCE_RANGE, -SOURCE_RANGE, -SOURCE_RANGE),
+                worldPosition.offset(SOURCE_RANGE, SOURCE_RANGE, SOURCE_RANGE))) {
+            BlockEntity be = level.isLoaded(p) ? level.getBlockEntity(p) : null;
+            if (be == null || be instanceof EssentiaCompressorBlockEntity || be instanceof CompressorPortBlockEntity
+                    || !(level.getCapability(AspectCapabilities.CONTAINER, p, null) instanceof IAspectSource source)
+                    || source.isBlocked()) {
+                continue;
+            }
+            AspectList has = source.getAspects();
+            if (has == null || has.isEmpty() || has.totalAmount() > mine) {
+                continue;
+            }
+            for (AspectInstance a : has.entries()) {
+                if (amountOf(a.aspect()) < capPerAspect() && source.drain(a.aspect(), 1)) {
+                    insert(a.aspect(), 1);
+                    be.setChanged();
+                    EffectDispatch.spawnEssentiaStream(level, Vec3.atCenterOf(p), Vec3.atCenterOf(worldPosition.above()),
+                            a.aspect().value().color(), 0);
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void grow(ServerLevel level) {

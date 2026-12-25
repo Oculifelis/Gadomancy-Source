@@ -36,6 +36,16 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
             Codec.unboundedMap(Codec.STRING, Codec.intRange(0, 1000)).optionalFieldOf("types", Map.of()).forGetter(NodeOutcome::types)
     ).apply(i, NodeOutcome::new));
 
+    /** Datapacks write these names, so a misspelt one must not stop the world. */
+    static @Nullable NodeType typeNamed(String name) {
+        for (NodeType type : NodeType.values()) {
+            if (type.name().equalsIgnoreCase(name)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
     public enum Polarity implements StringRepresentable {
         POSITIVE, NEGATIVE, NEUTRAL;
 
@@ -105,6 +115,7 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
                     return false;
                 }
                 node.setNodeModifier(LADDER.get(next));
+                sync(node);
                 return true;
             }
             case SWITCH_TYPE -> {
@@ -119,11 +130,19 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
                         if (e.getKey().equals("none")) {
                             return false;
                         }
-                        NodeType type = NodeType.valueOf(e.getKey().toUpperCase(Locale.ROOT));
+                        NodeType type = typeNamed(e.getKey());
+                        if (type == null) {
+                            GadomancyAwakened.LOG.warn("A node_outcome file names the node type \"{}\", which does not exist", e.getKey());
+                            return false;
+                        }
                         if (type == NodeType.HUNGRY && GrowingNodes.isGrowing(node)) {
                             return false;
                         }
+                        if (type == node.getNodeType()) {
+                            return false; // the original rolls again when the type stays the same
+                        }
                         node.setNodeType(type);
+                        sync(node);
                         return true;
                     }
                 }
@@ -152,6 +171,14 @@ public record NodeOutcome(Action action, int weight, Polarity polarity, Map<Stri
             default -> {
                 return false;
             }
+        }
+    }
+
+    /** Thaumaturge's type and modifier setters neither mark the node for saving nor send it, so both are done here. */
+    private static void sync(BlockEntityNode node) {
+        node.setChanged();
+        if (node.getLevel() != null) {
+            node.getLevel().sendBlockUpdated(node.getBlockPos(), node.getBlockState(), node.getBlockState(), 3);
         }
     }
 

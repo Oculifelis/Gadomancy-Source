@@ -138,4 +138,164 @@ public final class PortChecks {
         }
         h.succeed();
     }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void familiarFire(GameTestHelper h) {
+        ParityChecks.familiarFire(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void familiarVis(GameTestHelper h) {
+        ParityChecks.familiarVis(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void bindingNeedsResearchAndVis(GameTestHelper h) {
+        ParityChecks.bindingNeedsResearchAndVis(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void pylonBindsFromBelow(GameTestHelper h) {
+        ParityChecks.pylonBindsFromBelow(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void coresOpenResearch(GameTestHelper h) {
+        ParityChecks.coresOpenResearch(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void nodeTypeRerolls(GameTestHelper h) {
+        ParityChecks.nodeTypeRerolls(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void spiritGear(GameTestHelper h) {
+        ParityChecks.spiritGear(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void stickyJar(GameTestHelper h) {
+        ParityChecks.stickyJar(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void litCreeperIsHeld(GameTestHelper h) {
+        ParityChecks.litCreeperIsHeld(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void toolEfficiency(GameTestHelper h) {
+        ParityChecks.toolEfficiency(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void bookFinishesNotes(GameTestHelper h) {
+        ParityChecks.bookFinishesNotes(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void offlineOwner(GameTestHelper h) {
+        ParityChecks.offlineOwner(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void clawSlot(GameTestHelper h) {
+        ParityChecks.clawSlot(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void clawSalisTarget(GameTestHelper h) {
+        ParityChecks.clawSalisTarget(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void growingNodeFood(GameTestHelper h) {
+        ParityChecks.growingNodeFood(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void coreRitualResumes(GameTestHelper h) {
+        ParityChecks.coreRitualResumes(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void armorDisguise(GameTestHelper h) {
+        ParityChecks.armorDisguise(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void effectIcons(GameTestHelper h) {
+        ParityChecks.effectIcons(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void toolSwapsHands(GameTestHelper h) {
+        ParityChecks.toolSwapsHands(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void tenderLosesNothing(GameTestHelper h) {
+        ParityChecks.tenderLosesNothing(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void toolRespectsClaims(GameTestHelper h) {
+        ParityChecks.toolRespectsClaims(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void toolRespectsSpawnProtection(GameTestHelper h) {
+        ParityChecks.toolRespectsSpawnProtection(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void vortexRespectsClaims(GameTestHelper h) {
+        ParityChecks.vortexRespectsClaims(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void stickyJarRespectsClaims(GameTestHelper h) {
+        ParityChecks.stickyJarRespectsClaims(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void riftRespectsClaims(GameTestHelper h) {
+        ParityChecks.riftRespectsClaims(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void riftKeyCost(GameTestHelper h) {
+        ParityChecks.riftKeyCost(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void dropperOwner(GameTestHelper h) {
+        ParityChecks.dropperOwner(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void golemBuff(GameTestHelper h) {
+        ParityChecks.golemBuff(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200, batch = "essentiaTrip")
+    public static void essentiaTrip(GameTestHelper h) {
+        ParityChecks.essentiaTrip(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200, batch = "essentiaHome")
+    public static void essentiaHome(GameTestHelper h) {
+        ParityChecks.essentiaHome(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200, batch = "essentiaCarrierLost")
+    public static void essentiaCarrierLost(GameTestHelper h) {
+        ParityChecks.essentiaCarrierLost(h);
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 200, batch = "essentiaLoadKept")
+    public static void essentiaLoadKept(GameTestHelper h) {
+        ParityChecks.essentiaLoadKept(h);
+    }
 }

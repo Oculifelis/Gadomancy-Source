@@ -27,7 +27,9 @@ import org.jetbrains.annotations.Nullable;
  * A Thaumaturge jar with Gadomancy's extras: an optional remote network id (Remote Jar) and, for sticky jars, a mount
  * face. A sticky jar's "bottom" is the face it is stuck to, so tube faces are turned round to match, and it pulls from
  * whatever sits at its mouth instead of from above. Void sticky jars and voiding jar tiers keep the void jar's overflow rules; a
- * jar_tier data map entry sets the capacity.
+ * jar_tier data map entry sets the capacity. A sticky trash jar (Thaumaturgic Exploration's, as in the original) works
+ * as Exploration's: it connects on every side, draws with a weak suction of 8, keeps nothing and destroys whatever
+ * essentia reaches it; items and fluids put into it are destroyed too (GDRegistry).
  */
 public class GDJarBlockEntity extends AbstractBlockEntityJar {
     private static final int PULL_PERIOD = 5;
@@ -59,6 +61,13 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
         setChanged();
     }
 
+    /** Suction of Exploration's trash jar. */
+    private static final int TRASH_SUCTION = 8;
+
+    public boolean trash() {
+        return kind() == JarKind.TRASH;
+    }
+
     private JarKind kind() {
         BlockState state = getBlockState();
         return state.hasProperty(StickyJarBlock.KIND) ? state.getValue(StickyJarBlock.KIND) : JarKind.REMOTE;
@@ -71,7 +80,7 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
     /** Void jars, sticky or a tier marked voids, take everything that matches and lose what does not fit. */
     private boolean voids() {
         GDDataMaps.JarTier tier = tier();
-        return tier != null ? tier.voids() : kind() == JarKind.VOID;
+        return tier != null ? tier.voids() : kind() == JarKind.VOID || kind() == JarKind.TRASH;
     }
 
     @Override
@@ -138,6 +147,9 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     protected int doAddToContainer(ResourceKey<IAspect> key, int requested) {
+        if (trash()) {
+            return 0;
+        }
         if (!voids()) {
             return super.doAddToContainer(key, requested);
         }
@@ -169,47 +181,47 @@ public class GDJarBlockEntity extends AbstractBlockEntityJar {
 
     @Override
     public boolean connectsOn(Direction face) {
-        return super.connectsOn(local(face));
+        return trash() || super.connectsOn(local(face));
     }
 
     @Override
     public boolean receivesOn(Direction face) {
-        return super.receivesOn(local(face));
+        return trash() || super.receivesOn(local(face));
     }
 
     @Override
     public boolean releasesOn(Direction face) {
-        return super.releasesOn(local(face));
+        return !trash() && super.releasesOn(local(face));
     }
 
     @Override
     public EssentiaPull pull(@Nullable Direction face) {
-        return super.pull(local(face));
+        return trash() ? EssentiaPull.any(TRASH_SUCTION) : super.pull(local(face));
     }
 
     @Override
     public int extract(Holder<IAspect> type, int requested, Direction face, boolean simulate) {
-        return super.extract(type, requested, local(face), simulate);
+        return trash() ? 0 : super.extract(type, requested, local(face), simulate);
     }
 
     @Override
     public int insert(Holder<IAspect> type, int requested, Direction face, boolean simulate) {
-        return super.insert(type, requested, local(face), simulate);
+        return trash() ? requested : super.insert(type, requested, local(face), simulate);
     }
 
     @Override
     public int roomFor(Holder<IAspect> type, Direction face) {
-        return super.roomFor(type, local(face));
+        return trash() ? Integer.MAX_VALUE : super.roomFor(type, local(face));
     }
 
     @Override
     public @Nullable Holder<IAspect> heldAspect(@Nullable Direction face) {
-        return super.heldAspect(local(face));
+        return trash() ? null : super.heldAspect(local(face));
     }
 
     @Override
     public int heldAmount(@Nullable Direction face) {
-        return super.heldAmount(local(face));
+        return trash() ? 0 : super.heldAmount(local(face));
     }
 
     @Override

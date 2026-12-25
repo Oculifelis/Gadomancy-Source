@@ -1,5 +1,6 @@
 package com.gadomancyawakened.item;
 
+import com.gadomancyawakened.maze.GDMaze;
 import com.gadomancyawakened.GDComponents;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
@@ -21,15 +22,12 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Two armour crafts in the grid, both kept as components so nothing is lost:
+ * Two helmet crafts in the grid, both kept as components so nothing is lost:
  * <ul>
  * <li><b>Revealer</b>: a helmet with a Revealing Lens gains Thaumaturge's goggles upgrade (sees nodes and aspects).</li>
  * <li><b>Keeper's Lens</b>: a helmet with a Keeper's Lens shows pylon reach and node drain ({@code keeper_lens}).</li>
- * <li><b>Disguise</b>: a piece of armour, a slimeball and another piece for the same slot makes the first look like the
- * second; with a potion of invisibility instead it looks like nothing. The look is kept in
- * {@code gadomancyawakened:disguise} (air for nothing) and drawn by the armour layer; armour, slimeball and water bottle
- * take the disguise off.</li>
  * </ul>
+ * Disguises are made by infusion (see {@link DisguiseRecipe}).
  */
 public class ArmorRecipe extends CustomRecipe {
     public static final RecipeSerializer<ArmorRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(ArmorRecipe::new);
@@ -38,66 +36,36 @@ public class ArmorRecipe extends CustomRecipe {
         super(category);
     }
 
-    private static @Nullable EquipmentSlot armourSlot(ItemStack s) {
-        return s.getItem() instanceof ArmorItem a && a.getEquipmentSlot().isArmor() ? a.getEquipmentSlot() : null;
-    }
-
     private static @Nullable ItemStack result(CraftingInput input) {
-        ItemStack armour = null;
-        ItemStack other = null;
-        boolean slime = false;
+        ItemStack helmet = null;
+        ItemStack lens = null;
         for (int i = 0; i < input.size(); i++) {
             ItemStack s = input.getItem(i);
             if (s.isEmpty()) {
                 continue;
             }
-            if (s.is(Items.SLIME_BALL) && !slime) {
-                slime = true;
-            } else if (armour == null && armourSlot(s) != null) {
-                armour = s;
-            } else if (other == null) {
-                other = s;
+            if (helmet == null && Disguise.slot(s) == EquipmentSlot.HEAD) {
+                helmet = s;
+            } else if (lens == null) {
+                lens = s;
             } else {
                 return null;
             }
         }
-        if (armour == null || other == null) {
+        if (helmet == null || lens == null) {
             return null;
         }
-        EquipmentSlot worn = armourSlot(armour);
-        if (!slime) {
-            if (GDRegistry.REVEALING_LENS.isBound() && other.is(GDRegistry.REVEALING_LENS.get()) && worn == EquipmentSlot.HEAD && !armour.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
-                ItemStack out = armour.copyWithCount(1);
-                out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
-                return out;
-            }
-            if (com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.isBound() && other.is(com.gadomancyawakened.maze.GDMaze.KEEPERS_LENS.get()) && worn == EquipmentSlot.HEAD
-                    && !armour.has(GDComponents.KEEPER_LENS.get())) {
-                ItemStack out = armour.copyWithCount(1);
-                out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);
-                return out;
-            }
-            return null;
-        }
-        net.minecraft.world.item.Item look;
-        PotionContents potion = other.get(DataComponents.POTION_CONTENTS);
-        if (potion != null && (potion.is(Potions.INVISIBILITY) || potion.is(Potions.LONG_INVISIBILITY))) {
-            look = Items.AIR;
-        } else if (potion != null && potion.is(Potions.WATER)) {
-            if (!armour.has(GDComponents.DISGUISE.get())) {
-                return null;
-            }
-            ItemStack out = armour.copyWithCount(1);
-            out.remove(GDComponents.DISGUISE.get());
+        if (GDRegistry.REVEALING_LENS.isBound() && lens.is(GDRegistry.REVEALING_LENS.get()) && !helmet.has(TTDataComponents.GOGGLES_UPGRADE.get())) {
+            ItemStack out = helmet.copyWithCount(1);
+            out.set(TTDataComponents.GOGGLES_UPGRADE.get(), Unit.INSTANCE);
             return out;
-        } else if (armourSlot(other) == worn) {
-            look = other.getItem();
-        } else {
-            return null;
         }
-        ItemStack out = armour.copyWithCount(1);
-        out.set(GDComponents.DISGUISE.get(), look);
-        return out;
+        if (GDMaze.KEEPERS_LENS.isBound() && lens.is(GDMaze.KEEPERS_LENS.get()) && !helmet.has(GDComponents.KEEPER_LENS.get())) {
+            ItemStack out = helmet.copyWithCount(1);
+            out.set(GDComponents.KEEPER_LENS.get(), Unit.INSTANCE);
+            return out;
+        }
+        return null;
     }
 
     @Override
@@ -119,5 +87,16 @@ public class ArmorRecipe extends CustomRecipe {
     @Override
     public RecipeSerializer<ArmorRecipe> getSerializer() {
         return SERIALIZER;
+    }
+    /** The original's tooltip line on disguised armour: what it looks like, or that it is invisible. */
+    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        net.minecraft.world.item.Item look = event.getItemStack().get(GDComponents.DISGUISE.get());
+        if (look == null) {
+            return;
+        }
+        net.minecraft.network.chat.Component line = look == Items.AIR
+                ? net.minecraft.network.chat.Component.translatable("gadomancyawakened.disguise.none")
+                : net.minecraft.network.chat.Component.translatable("gadomancyawakened.disguise.item", new ItemStack(look).getHoverName());
+        event.getToolTip().add(line.copy().withStyle(net.minecraft.ChatFormatting.GREEN));
     }
 }

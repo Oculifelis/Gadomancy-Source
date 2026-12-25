@@ -25,6 +25,7 @@ final class SelfTest {
                 run(e.getServer().registryAccess());
                 try {
                     com.gadomancyawakened.aura.AuraSelfTest.run(e.getServer().overworld(), SelfTest::check);
+                    com.gadomancyawakened.aura.ParitySelfTest.run(e.getServer().overworld(), SelfTest::check);
                 } catch (Exception ex) {
                     GadomancyAwakened.LOG.error("SELFTEST FAIL crashed", ex);
                 }
@@ -55,10 +56,10 @@ final class SelfTest {
         java.util.Map<?, Integer> cost = GDDataMaps.formCost(GDRegistry.ESSENTIA_COMPRESSOR.get());
         Integer ordo = cost.get(com.leclowndu93150.thaumaturge.api.aspect.TTAspects.ORDO);
         int pylon = GDDataMaps.formCost(GDRegistry.AURA_PYLON.get()).size();
-        if (ordo != null && ordo == 77) {
+        if (ordo != null && ordo == 7700) {
             check("form_cost_override", cost.size() == 1, "compressor " + cost + " pylon aspects=" + pylon);
         } else {
-            check("form_cost_default", ordo != null && ordo == 20 && cost.size() == 5 && pylon == 6,
+            check("form_cost_default", ordo != null && ordo == 2000 && cost.size() == 5 && pylon == 6,
                     "compressor " + cost + " pylon aspects=" + pylon + " (test pack not loaded)");
         }
     }

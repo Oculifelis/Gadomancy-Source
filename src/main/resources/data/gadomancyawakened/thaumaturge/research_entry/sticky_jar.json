@@ -35,7 +35,9 @@
     },
     {
       "text": "research.gadomancyawakened.sticky_jar.stage_1",
-      "recipes": []
+      "recipes": [
+        "gadomancyawakened:sticky_jar"
+      ]
     }
   ],
   "note_aspects": [

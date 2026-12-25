@@ -1,6 +1,6 @@
 {
   "aspect": "thaumaturge:exanimis",
-  "interval": 8,
+  "interval": 4,
   "range": 10,
   "actions": [
     {
@@ -33,7 +33,8 @@
         "thaumaturge:brainy_zombie"
       ],
       "chance": 0.016666666666666666,
-      "hostile": true
+      "hostile": true,
+      "spawn_rules": true
     }
   ]
 }

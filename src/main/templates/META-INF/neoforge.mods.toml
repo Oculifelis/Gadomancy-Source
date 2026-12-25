@@ -10,7 +10,7 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 authors="Oculifelis"
-credits="Original Gadomancy by makeo and HellFirePvP, maintained for 1.7.10 by the GTNewHorizons team. Thaumaturge by Leclowndu93150 and contributors. Port and new textures by Oculifelis."
+credits="Original Gadomancy by makeo and HellFirePvP, maintained for 1.7.10 by the GTNewHorizons team. Thaumaturge by Leclowndu93150 and contributors. Parts adapted from the Gadomancy port by k1ngofpentacles. Port and new textures by Oculifelis, some of them based on vanilla's and Thaumaturge's."
 description='''
 A port of Gadomancy (Thaumcraft 4 addon, GTNH 1.5.17) to Thaumaturge on NeoForge 1.21.1.
 Golem materials, seals and accessories; remote and sticky jars; the Arcane Dropper, Arcane Packager, Essentia Compressor, Block Protector and Book of Knowledge; aura cores, aura pylons, the Infusion Claw and the Node Manipulator; the Ethereal Familiar, revealing and disguised armour, and four new potions.

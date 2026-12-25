@@ -12,6 +12,24 @@
         }
       ],
       "neoforge:value": 2
+    },
+    "automagia:enchanting_bookshelf": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "automagia"
+        }
+      ],
+      "neoforge:value": 2
+    },
+    "automagia:ensorcelled_bookshelf": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "automagia"
+        }
+      ],
+      "neoforge:value": 4
     }
   }
 }

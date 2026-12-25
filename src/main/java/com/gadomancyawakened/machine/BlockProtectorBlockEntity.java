@@ -1,5 +1,7 @@
 package com.gadomancyawakened.machine;
 
+import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
@@ -10,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
@@ -20,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  * power it gets: growing costs 1 Ordo and then pauses for (16 - range) cycles, holding costs 1 Ordo a cycle, and
  * running dry or losing power shrinks it by one. Values as in Gadomancy 1.5.17.
  */
-public class BlockProtectorBlockEntity extends BlockEntity implements MachineEssentiaTransport {
+public class BlockProtectorBlockEntity extends ReadoutBlockEntity implements MachineEssentiaTransport {
     public static final int CAPACITY = 8;
     private static final int SUCTION = 64;
 
@@ -45,6 +46,9 @@ public class BlockProtectorBlockEntity extends BlockEntity implements MachineEss
     public static void tick(Level level, BlockPos pos, BlockState state, BlockProtectorBlockEntity be) {
         Protectors.track(be);
         be.clock++;
+        if (be.clock % 5 == 0) {
+            be.refreshReadout();
+        }
         if (be.clock % 5 == 0 && be.ordo < CAPACITY) {
             be.pullOrdo(level, pos);
         }
@@ -89,6 +93,12 @@ public class BlockProtectorBlockEntity extends BlockEntity implements MachineEss
             ordo++;
             setChanged();
         }
+    }
+
+    @Override
+    protected AspectList held() {
+        Holder<IAspect> type = ordo > 0 ? ordoHolder() : null;
+        return type == null ? AspectList.EMPTY : AspectList.of(new AspectInstance(type, ordo));
     }
 
     @Override

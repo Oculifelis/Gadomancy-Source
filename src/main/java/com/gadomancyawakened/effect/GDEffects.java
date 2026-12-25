@@ -1,6 +1,7 @@
 package com.gadomancyawakened.effect;
 
 import com.gadomancyawakened.GadomancyAwakened;
+import com.leclowndu93150.thaumaturge.content.golem.EntityThaumaturgeGolem;
 import com.leclowndu93150.thaumaturge.registry.TTAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -10,12 +11,14 @@ import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.enchanting.GetEnchantmentLevelEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -23,7 +26,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Gadomancy's potion effects. Mining Luck adds (level) to Fortune and Looting; Vis Affinity adds 8% per level to
  * Thaumaturge's vis discount attribute; Achromatic turns arrows and other projectiles aside by pushing them past the
- * wearer; Eldritch is a stacking mark the Alienis aura counts up. All values from Gadomancy 1.5.17.
+ * wearer; Eldritch is a stacking mark the Alienis aura counts up; the golem buff
+ * makes golems quicker, tougher and stronger and lands on nothing else. All values from Gadomancy 1.5.17.
  */
 public final class GDEffects {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, GadomancyAwakened.MODID);
@@ -37,12 +41,19 @@ public final class GDEffects {
     public static final DeferredHolder<MobEffect, MobEffect> ELDRITCH = EFFECTS.register("eldritch",
             () -> new Plain(MobEffectCategory.NEUTRAL, 0x6A2C8E));
 
+    public static final DeferredHolder<MobEffect, MobEffect> GOLEM_BUFF = EFFECTS.register("golem_buff",
+            () -> new Plain(MobEffectCategory.BENEFICIAL, 0xC79A5B)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, GadomancyAwakened.id("golem_buff"), 0.4, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+                    .addAttributeModifier(Attributes.MAX_HEALTH, GadomancyAwakened.id("golem_buff"), 0.5, AttributeModifier.Operation.ADD_MULTIPLIED_BASE)
+                    .addAttributeModifier(Attributes.ATTACK_DAMAGE, GadomancyAwakened.id("golem_buff"), 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+
     private GDEffects() {
     }
 
     public static void register(IEventBus bus) {
         EFFECTS.register(bus);
         NeoForge.EVENT_BUS.addListener(GDEffects::onEnchantmentLevel);
+        NeoForge.EVENT_BUS.addListener(GDEffects::onApplicable);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockEvent.BreakEvent e) -> remember(e.getPlayer()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.level.BlockDropsEvent e) -> LUCKY.remove());
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.living.LivingDeathEvent e) -> remember(e.getSource().getEntity()));
@@ -68,6 +79,12 @@ public final class GDEffects {
         if (luck != null) {
             Holder<net.minecraft.world.item.enchantment.Enchantment> e = event.getTargetEnchant();
             event.getEnchantments().upgrade(e, event.getEnchantments().getLevel(e) + luck.getAmplifier() + 1);
+        }
+    }
+
+    private static void onApplicable(MobEffectEvent.Applicable event) {
+        if (event.getEffectInstance().is(GOLEM_BUFF) && !(event.getEntity() instanceof EntityThaumaturgeGolem)) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
 

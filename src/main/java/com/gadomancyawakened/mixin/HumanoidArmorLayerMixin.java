@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(HumanoidArmorLayer.class)
 public abstract class HumanoidArmorLayerMixin {
     @ModifyVariable(method = "renderArmorPiece(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;FFFFFF)V",
-            at = @At("STORE"), ordinal = 0)
+            at = @At("STORE"), ordinal = 0, require = 0)
     private ItemStack gadomancyawakened$disguise(ItemStack worn) {
         Item look = worn.get(GDComponents.DISGUISE.get());
         if (look == null) {

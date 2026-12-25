@@ -1,6 +1,7 @@
 package com.gadomancyawakened;
 
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
+import com.leclowndu93150.thaumaturge.api.golems.parts.GolemMaterial;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
@@ -22,7 +23,7 @@ public final class GDDataMaps {
             Codec.intRange(0, 64)).build();
 
     /**
-     * Blocks that can attune an aura core: the vis a wand pays to start, and the core's starting primal weights
+     * Blocks that can attune an aura core: the whole vis a wand pays to start, and the core's starting primal weights
      * (a single-aspect cluster gave its aspect 60 in the original).
      */
     public record CoreSource(Map<ResourceKey<IAspect>, Integer> cost, Map<ResourceKey<IAspect>, Integer> weights) {
@@ -37,18 +38,32 @@ public final class GDDataMaps {
 
     /**
      * Vis a wand pays to form a multiblock, keyed by the block clicked: the Aura Pylon, the Essentia Compressor and the
-     * Node Manipulator. A block with no entry forms for free.
+     * Node Manipulator. A block with no entry forms for free (see {@link #payToForm}). Amounts are whole vis.
      */
     public static final DataMapType<Block, Map<ResourceKey<IAspect>, Integer>> FORM_COST = DataMapType.builder(
             GadomancyAwakened.id("form_cost"), Registries.BLOCK, CoreSource.AMOUNTS).build();
 
+    /** The block's binding cost, ready for a wand to pay. */
     public static Map<ResourceKey<IAspect>, Integer> formCost(Block block) {
         Map<ResourceKey<IAspect>, Integer> cost = block.builtInRegistryHolder().getData(FORM_COST);
-        return cost == null ? Map.of() : cost;
+        return cost == null ? Map.of() : centivis(cost);
+    }
+
+    /** Takes a multiblock's binding cost from a wand; true when it was paid or there is none. */
+    public static boolean payToForm(net.minecraft.world.item.ItemStack wand, net.minecraft.world.entity.player.Player player, Block block) {
+        Map<ResourceKey<IAspect>, Integer> cost = formCost(block);
+        return cost.isEmpty() || com.leclowndu93150.thaumaturge.content.wands.WandVisHelper.payCosts(wand, player, cost, true, false);
+    }
+
+    /** Whole vis, as the data files and the Thaumonomicon give it, in the hundredths a wand counts in. */
+    public static Map<ResourceKey<IAspect>, Integer> centivis(Map<ResourceKey<IAspect>, Integer> vis) {
+        Map<ResourceKey<IAspect>, Integer> out = new java.util.LinkedHashMap<>();
+        vis.forEach((aspect, amount) -> out.put(aspect, amount * 100));
+        return out;
     }
 
     /**
-     * Blocks a Rift Key can be used on, with the vis a wand pays to tear the rift open. Only blocks listed here are
+     * Blocks a Rift Key can be used on, with the whole vis a wand pays to tear the rift open. Only blocks listed here are
      * eldritch-touched enough to hold a rift.
      */
     public record RiftAnchor(Map<ResourceKey<IAspect>, Integer> cost) {
@@ -128,6 +143,14 @@ public final class GDDataMaps {
         return stack.isEmpty() ? Optional.empty() : Optional.ofNullable(stack.getItemHolder().getData(AURA_UPGRADE));
     }
 
+    /** The most essentia a golem of a material carries in one trip for the essentia seals; 31 where nothing is listed. */
+    public static final DataMapType<GolemMaterial, Integer> GOLEM_ESSENTIA_LOAD = DataMapType.builder(
+            GadomancyAwakened.id("golem_essentia_load"), GolemMaterial.REGISTRY_KEY, Codec.intRange(1, 100000)).build();
+
+    public static @org.jetbrains.annotations.Nullable Integer golemEssentiaLoad(net.minecraft.core.RegistryAccess access, GolemMaterial material) {
+        return access.registryOrThrow(GolemMaterial.REGISTRY_KEY).wrapAsHolder(material).getData(GOLEM_ESSENTIA_LOAD);
+    }
+
     private GDDataMaps() {
     }
 
@@ -141,6 +164,7 @@ public final class GDDataMaps {
             event.register(JAR_TIER);
             event.register(NODE_STABILISER);
             event.register(AURA_UPGRADE);
+            event.register(GOLEM_ESSENTIA_LOAD);
         });
     }
 }

@@ -14,9 +14,10 @@
         {"name": "arcane_packager", "what": "Arcane Packager and its packages", "ids": ["arcane_packager", "arcane_package", "arcane_package_essentia", "essentia_package"]},
         {"name": "aura_pylon", "what": "Aura Pylon, its peak and upgrades, aura mixing and light wards", "ids": ["aura_pylon", "aura_pylon_peak", "reach_lens", "quickening_coil", "thrift_band", "aura_mixing", "pylon_upgrades"]},
         {"name": "infusion_claw", "what": "Infusion Claw", "ids": ["infusion_claw"]},
-        {"name": "nodes", "what": "Node Reforger, Randomization Lens, Node Stabiliser, growing nodes and the Rift Key", "ids": ["node_manipulator", "randomization_lens", "node_stabiliser", "rift_key", "growing_nodes", "portal_creator", "ancient_stones"]},
+        {"name": "nodes", "what": "Node Reforger, Randomization Lens, Node Stabiliser, growing nodes and the Rift Key", "ids": ["node_manipulator", "randomization_lens", "node_stabiliser", "rift_key", "growing_nodes", "growing_growth", "growing_attack", "growing_aggression", "growing_growthclue", "portal_creator", "ancient_stones"]},
         {"name": "familiars", "what": "Ethereal Familiar and its augment runes", "ids": ["ethereal_familiar", "familiar_augment", "familiar_damage", "familiar_fire", "familiar_poison", "familiar_range", "familiar_shock", "familiar_speed", "familiar_weakness"]},
-        {"name": "revealing_lens", "what": "Revealing Lens and armor disguises research", "ids": ["revealing_lens", "revealer", "armor_disguise"]},
+        {"name": "revealing_lens", "what": "Revealing Lens", "ids": ["revealing_lens", "revealer"]},
+        {"name": "armor_disguise", "what": "Armor disguises. Armor already disguised keeps its look", "ids": ["armor_disguise", "armor_disguise_invisible"]},
         {"name": "maze", "what": "Eldritch Keeper encounter in the Eldritch maze, the Keeper's Lens and the extra maze loot. Needs nodes", "requires": ["nodes"], "ids": ["eldritch_keeper", "keepers_lens", "keeper", "chests/maze_extras", "labyrinth/reward/keeper", "maze_extras_crimson_portal", "maze_extras_golem", "maze_extras_hierophant", "maze_extras_key_room", "maze_extras_taint_swarm", "maze_extras_warden"]},
         {"name": "eldritch_familiar", "what": "Eldritch Familiar. Needs maze and familiars", "requires": ["maze", "familiars"], "ids": ["eldritch_familiar"]}
       ]
@@ -32,6 +33,7 @@
         {"name": "courier_seal", "what": "Courier seal. Needs arcane_packager", "requires": ["arcane_packager"], "ids": ["seal_courier", "courier", "golem_courier"]},
         {"name": "pylon_tender_seal", "what": "Pylon Tender seal. Needs aura_pylon", "requires": ["aura_pylon"], "ids": ["seal_pylon_tender", "pylon_tender", "golem_pylon_tender"]},
         {"name": "node_warden_seal", "what": "Node Warden seal. Needs nodes", "requires": ["nodes"], "ids": ["seal_node_warden", "node_warden", "golem_node_warden"]},
+        {"name": "essentia_seals", "what": "Essentia Draw and Essentia Fill seals", "ids": ["seal_essentia_draw", "seal_essentia_fill", "essentia_draw", "essentia_fill", "golem_essentia"]},
         {"name": "runic_shielding", "what": "Runic Shielding golem accessory", "ids": ["runic_shielding", "golem_runic_shield"]},
         {"name": "bodyguard", "what": "Bodyguard badge golem accessory", "ids": ["bodyguard_badge", "bodyguard", "golem_bodyguard"]}
       ]
@@ -40,7 +42,8 @@
       "name": "compat",
       "comment": "Support for other mods. Off treats that mod as absent. Changes apply after a restart.",
       "switches": [
-        {"name": "jei", "what": "JEI pages for the Aura Pylon and the devices", "mod": "jei", "ids": []}
+        {"name": "jei", "what": "JEI pages for the Aura Pylon and the devices", "mod": "jei", "ids": []},
+        {"name": "jade", "what": "Jade lines for the Infusion Claw's owner, remote jar links and golem materials", "mod": "jade", "ids": []}
       ]
     }
   ]

@@ -1,5 +1,7 @@
 package com.gadomancyawakened.machine;
 
+import com.gadomancyawakened.util.TagIO;
+import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.gadomancyawakened.GDComponents;
 import com.gadomancyawakened.GDRegistry;
 import com.leclowndu93150.thaumaturge.api.aspect.Aspects;
@@ -41,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
  * A package already inside a package can hold no further package (the original's depth-2 limit); trying blows the
  * contents out with a small harmless bang. Hoppers put in through the front face and take out from the bottom.
  */
-public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MachineEssentiaTransport {
+public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, MachineEssentiaTransport, Readout.Source {
     public static final int SLOTS = 12;
     public static final int LEATHER = 9;
     public static final int STRING = 10;
@@ -144,6 +146,9 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
 
     public static void tick(Level level, BlockPos pos, BlockState state, ArcanePackagerBlockEntity be) {
         be.clock++;
+        if (be.clock % 5 == 0) {
+            be.refreshReadout();
+        }
         if (be.clock % 5 == 0 && be.cargoAmount < EssentiaPackageItem.MAX && be.itemSlotsEmpty()) {
             be.pullCargo(level, pos);
         }
@@ -160,6 +165,55 @@ public class ArcanePackagerBlockEntity extends BaseContainerBlockEntity implemen
             }
         }
         be.setChanged();
+    }
+
+    private AspectList sent = AspectList.EMPTY;
+
+    /** Its Fabrico and the essentia it is gathering to pack. */
+    private AspectList held() {
+        AspectList all = AspectList.EMPTY;
+        if (level != null && fabrico > 0) {
+            all = all.add(Aspects.resolve(level, TTAspects.FABRICO), fabrico);
+        }
+        if (level != null && cargo != null && cargoAmount > 0) {
+            all = all.add(Aspects.resolve(level, cargo), cargoAmount);
+        }
+        return all;
+    }
+
+    @Override
+    public AspectList readout() {
+        return level != null && level.isClientSide() ? sent : held();
+    }
+
+    private void refreshReadout() {
+        AspectList now = held();
+        if (level != null && !now.entries().equals(sent.entries())) {
+            sent = now;
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+        }
+    }
+
+    @Override
+    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup.Provider registries) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        TagIO.out(tag, registries).store("readout", AspectList.CODEC, held());
+        return tag;
+    }
+
+    @Override
+    public void handleUpdateTag(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        sent = TagIO.in(tag, registries).read("readout", AspectList.CODEC).orElse(AspectList.EMPTY);
+    }
+
+    @Override
+    public void onDataPacket(net.minecraft.network.Connection connection, net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket packet, net.minecraft.core.HolderLookup.Provider registries) {
+        handleUpdateTag(packet.getTag(), registries);
     }
 
     /** With its item slots empty, the packager draws essentia to pack from a jar or other source touching it. */

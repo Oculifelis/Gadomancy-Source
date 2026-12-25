@@ -1,14 +1,13 @@
 {
   "aspect": "thaumaturge:alienis",
-  "interval": 8,
+  "interval": 20,
   "range": 8,
   "actions": [
     {
-      "type": "mob_effect",
-      "effect": "gadomancyawakened:eldritch",
-      "amplifier": 0,
-      "add": 6,
-      "cap": 2400
+      "type": "eldritch",
+      "chance": 0.25,
+      "duration": 1200,
+      "champion_above": 4
     }
   ]
 }

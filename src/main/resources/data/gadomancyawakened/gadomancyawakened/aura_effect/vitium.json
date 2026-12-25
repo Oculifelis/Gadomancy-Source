@@ -1,14 +1,14 @@
 {
   "aspect": "thaumaturge:vitium",
   "interval": 8,
-  "range": 8,
+  "range": 14,
   "actions": [
     {
-      "type": "mob_effect",
-      "effect": "thaumaturge:flux_taint",
-      "amplifier": 0,
-      "add": 6,
-      "cap": 1200
+      "type": "taint",
+      "poison_chance": 0.05,
+      "poison_ticks": 400,
+      "blocks": 5,
+      "biome_chance": 0.08333333333333333
     }
   ]
 }

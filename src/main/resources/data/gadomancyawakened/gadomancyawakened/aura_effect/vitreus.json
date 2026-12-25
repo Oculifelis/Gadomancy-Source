@@ -1,6 +1,6 @@
 {
   "aspect": "thaumaturge:vitreus",
-  "interval": 8,
+  "interval": 4,
   "range": 8,
   "actions": [
     {
@@ -8,7 +8,7 @@
       "effect": "gadomancyawakened:achromatic",
       "amplifier": 0,
       "add": 6,
-      "cap": 4800,
+      "cap": 6000,
       "targets": "players"
     }
   ]

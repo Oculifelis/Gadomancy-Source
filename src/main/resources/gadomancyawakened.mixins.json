@@ -1,14 +1,17 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8.5",
   "package": "com.gadomancyawakened.mixin",
+  "plugin": "com.gadomancyawakened.mixin.MixinReport",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "CreeperAccessor"
+  ],
   "client": [
     "HumanoidArmorLayerMixin"
   ],
   "server": [],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }
